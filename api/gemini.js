@@ -19,18 +19,54 @@ function collectApiKeys(env) {
 
 let rrIndex = 0;
 
+async function callOpenAiCompatible({ url, apiKey, model, systemPrompt, userPrompt, extraHeaders = {} }) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      ...extraHeaders
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.3,
+      response_format: { type: "json_object" },
+      messages: [
+        ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+        { role: "user", content: userPrompt }
+      ]
+    })
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    return { ok: false, status: res.status, text };
+  }
+  const parsed = JSON.parse(text);
+  const content = parsed?.choices?.[0]?.message?.content || "";
+  return {
+    ok: true,
+    status: 200,
+    text: JSON.stringify({
+      steps: [{ type: "model_output", status: "done", content: [{ type: "text", text: content }] }]
+    })
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: { message: "Method not allowed" } });
   }
 
   const keys = collectApiKeys(process.env);
-  if (keys.length === 0) {
+  const groqKey = (process.env.GROQ_API_KEY || "").trim();
+  const openRouterKey = (process.env.OPENROUTER_API_KEY || "").trim();
+
+  if (keys.length === 0 && !groqKey && !openRouterKey) {
     return res.status(500).json({ error: { message: "GEMINI_API_KEY is not configured on the server" } });
   }
 
-  const start = rrIndex % keys.length;
-  rrIndex = (rrIndex + 1) % keys.length;
+  const start = keys.length > 0 ? rrIndex % keys.length : 0;
+  if (keys.length > 0) rrIndex = (rrIndex + 1) % keys.length;
   const orderedKeys = [...keys.slice(start), ...keys.slice(0, start)];
 
   let lastStatus = 502;
@@ -61,6 +97,43 @@ module.exports = async function handler(req, res) {
       lastStatus = 502;
       lastContentType = "application/json";
       lastText = JSON.stringify({ error: { message: err?.message || "Upstream request failed" } });
+    }
+  }
+
+  // Fallback to free OpenAI-compatible providers (Groq, OpenRouter) if configured
+  const systemPrompt = req.body?.system_instruction || "";
+  const userPrompt = typeof req.body?.input === "string" ? req.body.input : JSON.stringify(req.body?.input || "");
+
+  const fallbacks = [];
+  if (groqKey) {
+    fallbacks.push({
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: groqKey,
+      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile"
+    });
+  }
+  if (openRouterKey) {
+    fallbacks.push({
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: openRouterKey,
+      model: process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+      extraHeaders: { "HTTP-Referer": "https://easy-course-indol.vercel.app" }
+    });
+  }
+
+  for (const fb of fallbacks) {
+    try {
+      const result = await callOpenAiCompatible({ ...fb, systemPrompt, userPrompt });
+      if (result.ok) {
+        res.status(200);
+        res.setHeader("Content-Type", "application/json");
+        return res.send(result.text);
+      }
+      lastStatus = result.status;
+      lastText = result.text;
+    } catch (err) {
+      lastStatus = 502;
+      lastText = JSON.stringify({ error: { message: err?.message || "Fallback provider failed" } });
     }
   }
 
