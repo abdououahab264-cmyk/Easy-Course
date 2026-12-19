@@ -89,6 +89,7 @@ const AppState = {
   aiSettings: { ...DEFAULT_AI_SETTINGS },
   selectedFile: null,
   currentLecture: null, // المحاضرة النشطة حالياً (تحتوي summary, mcq, tf, flashcards...)
+  quizGeneratingLectureId: null, // معرف المحاضرة التي يجري توليد أسئلتها في الخلفية
   quizSession: null,    // جلسة الاختبار الحالية
   lastResults: null     // نتائج آخر اختبار
 };
@@ -514,17 +515,13 @@ const PdfExtractor = {
  *   flashcards: [{ front, back }]
  * }
  */
-function validateGeneratedPayload(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("INVALID_JSON_SCHEMA");
-  }
-
-  if (!Array.isArray(data.summary) || data.summary.length === 0) {
+function validateSummaryItems(rawSummary) {
+  if (!Array.isArray(rawSummary) || rawSummary.length === 0) {
     throw new Error("INVALID_JSON_SCHEMA");
   }
 
   // تطبيع عناصر الملخص (تقبل نصوصاً أو كائنات {title, point/text, terms})
-  const cleanSummary = data.summary
+  const cleanSummary = rawSummary
     .map((item) => {
       if (typeof item === "string" && item.trim()) {
         return { title: "", text: item.trim(), terms: [] };
@@ -542,6 +539,13 @@ function validateGeneratedPayload(data) {
     .filter(Boolean);
 
   if (cleanSummary.length === 0) {
+    throw new Error("INVALID_JSON_SCHEMA");
+  }
+  return cleanSummary;
+}
+
+function validateQuizPayload(data) {
+  if (!data || typeof data !== "object") {
     throw new Error("INVALID_JSON_SCHEMA");
   }
 
@@ -612,10 +616,19 @@ function validateGeneratedPayload(data) {
   }
 
   return {
-    summary: cleanSummary,
     mcq: cleanMcq,
     tf: cleanTf,
     flashcards: cleanFlashcards
+  };
+}
+
+function validateGeneratedPayload(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("INVALID_JSON_SCHEMA");
+  }
+  return {
+    summary: validateSummaryItems(data.summary),
+    ...validateQuizPayload(data)
   };
 }
 
@@ -656,9 +669,8 @@ function extractApiErrorReason(status, errBody) {
   return `HTTP ${status}: ${String(errBody || "").slice(0, 220)}`;
 }
 
-/* ---------- أ) وضع الذكاء الاصطناعي عبر API ---------- */
-async function generateContentWithAI(text, options) {
-  const ai = options.aiSettings || {};
+/* ---------- أ) وضع الذكاء الاصطناعي عبر API (مشترك) ---------- */
+async function requestAiJson(systemPrompt, userPrompt, ai = {}) {
   const isProxyEndpoint =
     Boolean(ai.useSharedApi) &&
     typeof ai.endpoint === "string" &&
@@ -666,42 +678,6 @@ async function generateContentWithAI(text, options) {
   if (!isProxyEndpoint && (!ai.apiKey || !ai.apiKey.trim())) {
     throw new Error("API_KEY_MISSING");
   }
-
-  const targetLangMap = {
-    ar: "Arabic",
-    fr: "French",
-    en: "English"
-  };
-  const outputLang = targetLangMap[options.lang] || "Arabic";
-  const trimmedText = text.slice(0, 26000);
-
-  const systemPrompt = `You are an expert university professor and assessment designer.
-Analyze the provided lecture text and output ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
-{
-  "summary": [
-    { "title": "short heading", "text": "clear bullet point", "terms": ["term1", "term2"] }
-  ],
-  "mcq": [
-    { "q": "question text", "options": ["opt1", "opt2", "opt3", "opt4"], "answer": 0, "explanation": "why this answer is correct" }
-  ],
-  "tf": [
-    { "q": "statement text", "answer": true, "explanation": "why true or false" }
-  ],
-  "flashcards": [
-    { "front": "term or concept", "back": "concise definition or answer" }
-  ]
-}
-Requirements:
-- Language of ALL generated content: ${outputLang}.
-- University context: ${options.universityName || "General University"}.
-- Question style adaptation: ${options.universityPrompt || "Balanced definitions and applied understanding"}.
-- summary: 8 to 12 rich, distinct key points strictly grounded in the lecture text.
-- mcq: 8 to 12 items, each with exactly 4 plausible options and integer answer index (0..3).
-- tf: 6 to 8 items with boolean answer.
-- flashcards: 8 to 10 items.
-- Never invent facts absent from the lecture.`;
-
-  const userPrompt = `Lecture Content:\n"""\n${trimmedText}\n"""`;
 
   let rawResponseText = "";
 
@@ -748,7 +724,7 @@ Requirements:
         if (!res.ok) {
           const errBody = await res.text();
           lastErrReason = extractApiErrorReason(res.status, errBody);
-          const isTransient = res.status === 503 || res.status === 429;
+          const isTransient = res.status === 503 || res.status === 429 || res.status === 404;
           if (isTransient && i < candidateModels.length - 1) {
             continue;
           }
@@ -793,6 +769,7 @@ Requirements:
       rawResponseText = json?.choices?.[0]?.message?.content || "";
     }
   } catch (err) {
+    if (err?.message === "API_KEY_MISSING") throw err;
     const wrapped = new Error("API_REQUEST_FAILED");
     wrapped.reason = err.message || "Network error";
     throw wrapped;
@@ -804,13 +781,104 @@ Requirements:
     .replace(/\s*```$/i, "")
     .trim();
 
-  let parsed;
   try {
-    parsed = JSON.parse(cleanedJson);
+    return JSON.parse(cleanedJson);
   } catch {
     throw new Error("INVALID_JSON_SCHEMA");
   }
+}
 
+function getOutputLangName(langCode) {
+  const targetLangMap = { ar: "Arabic", fr: "French", en: "English" };
+  return targetLangMap[langCode] || "Arabic";
+}
+
+/* المرحلة 1: توليد الملخص الذكي والمصطلحات بسرعة */
+async function generateSummaryWithAI(text, options) {
+  const outputLang = getOutputLangName(options.lang);
+  const userPrompt = `Lecture Content:\n"""\n${text.slice(0, 26000)}\n"""`;
+  const systemPrompt = `You are an expert university professor.
+Analyze the provided lecture text and output ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
+{
+  "summary": [
+    { "title": "short heading", "text": "clear bullet point", "terms": ["term1", "term2"] }
+  ]
+}
+Requirements:
+- Language of ALL generated content: ${outputLang}.
+- University context: ${options.universityName || "General University"}.
+- summary: 8 to 12 rich, distinct key points strictly grounded in the lecture text, with key technical terms in "terms".
+- Never invent facts absent from the lecture.`;
+
+  const parsed = await requestAiJson(systemPrompt, userPrompt, options.aiSettings);
+  return {
+    summary: validateSummaryItems(parsed?.summary),
+    mcq: [],
+    tf: [],
+    flashcards: []
+  };
+}
+
+/* المرحلة 2: توليد الأسئلة التفاعلية والبطاقات في الخلفية */
+async function generateQuizWithAI(text, options) {
+  const outputLang = getOutputLangName(options.lang);
+  const userPrompt = `Lecture Content:\n"""\n${text.slice(0, 26000)}\n"""`;
+  const systemPrompt = `You are an expert university professor and assessment designer.
+Analyze the provided lecture text and output ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
+{
+  "mcq": [
+    { "q": "question text", "options": ["opt1", "opt2", "opt3", "opt4"], "answer": 0, "explanation": "why this answer is correct" }
+  ],
+  "tf": [
+    { "q": "statement text", "answer": true, "explanation": "why true or false" }
+  ],
+  "flashcards": [
+    { "front": "term or concept", "back": "concise definition or answer" }
+  ]
+}
+Requirements:
+- Language of ALL generated content: ${outputLang}.
+- University context: ${options.universityName || "General University"}.
+- Question style adaptation: ${options.universityPrompt || "Balanced definitions and applied understanding"}.
+- mcq: 8 to 12 items, each with exactly 4 plausible options and integer answer index (0..3).
+- tf: 6 to 8 items with boolean answer.
+- flashcards: 8 to 10 items.
+- Never invent facts absent from the lecture.`;
+
+  const parsed = await requestAiJson(systemPrompt, userPrompt, options.aiSettings);
+  return validateQuizPayload(parsed);
+}
+
+async function generateContentWithAI(text, options) {
+  const outputLang = getOutputLangName(options.lang);
+  const userPrompt = `Lecture Content:\n"""\n${text.slice(0, 26000)}\n"""`;
+  const systemPrompt = `You are an expert university professor and assessment designer.
+Analyze the provided lecture text and output ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
+{
+  "summary": [
+    { "title": "short heading", "text": "clear bullet point", "terms": ["term1", "term2"] }
+  ],
+  "mcq": [
+    { "q": "question text", "options": ["opt1", "opt2", "opt3", "opt4"], "answer": 0, "explanation": "why this answer is correct" }
+  ],
+  "tf": [
+    { "q": "statement text", "answer": true, "explanation": "why true or false" }
+  ],
+  "flashcards": [
+    { "front": "term or concept", "back": "concise definition or answer" }
+  ]
+}
+Requirements:
+- Language of ALL generated content: ${outputLang}.
+- University context: ${options.universityName || "General University"}.
+- Question style adaptation: ${options.universityPrompt || "Balanced definitions and applied understanding"}.
+- summary: 8 to 12 rich, distinct key points strictly grounded in the lecture text.
+- mcq: 8 to 12 items, each with exactly 4 plausible options and integer answer index (0..3).
+- tf: 6 to 8 items with boolean answer.
+- flashcards: 8 to 10 items.
+- Never invent facts absent from the lecture.`;
+
+  const parsed = await requestAiJson(systemPrompt, userPrompt, options.aiSettings);
   return validateGeneratedPayload(parsed);
 }
 
@@ -1159,11 +1227,17 @@ const SummaryView = {
         ? getTranslation(lang, "summary.modeAiBadge")
         : getTranslation(lang, "summary.modeOfflineBadge");
 
+    const isGeneratingQuiz = AppState.quizGeneratingLectureId === lecture.id;
+    const generatingBadgeHtml = isGeneratingQuiz
+      ? `<span class="pill pill-accent">${escapeHtml(getTranslation(lang, "summary.generatingQuizBadge"))}</span>`
+      : "";
+
     metaEl.innerHTML = `
       <span class="pill">📄 ${escapeHtml(getTranslation(lang, "summary.sourceBadge"))} ${escapeHtml(lecture.fileName)}</span>
       <span class="pill pill-secondary">🎓 ${escapeHtml(getTranslation(lang, "summary.universityBadge"))} ${escapeHtml(lecture.universityName)}</span>
       <span class="pill pill-accent">${escapeHtml(modeLabel)}</span>
       <span class="pill">${escapeHtml(getTranslation(lang, "summary.pointsCount", { count: lecture.content.summary.length }))}</span>
+      ${generatingBadgeHtml}
     `;
 
     // جمع أبرز المصطلحات المفتاحية
@@ -1287,6 +1361,14 @@ const QuizManager = {
       setupControls.classList.add("hidden");
       launchBtn.disabled = true;
       hintEl.textContent = "";
+      return;
+    }
+
+    if (AppState.quizGeneratingLectureId === AppState.currentLecture.id) {
+      emptyWarn.classList.add("hidden");
+      setupControls.classList.remove("hidden");
+      launchBtn.disabled = true;
+      hintEl.textContent = getTranslation(AppState.lang, "quiz.generatingInBackground");
       return;
     }
 
@@ -2288,38 +2370,71 @@ const UIController = {
     const lang = AppState.lang;
     const uniInfo = this.getSelectedUniversityInfo();
     const mode = "ai";
-
-    this.setProgress(80, getTranslation(lang, "home.generatingContent"));
-
-    const generated = await generateContent(rawText, {
+    const options = {
       mode,
       lang,
       universityName: uniInfo.name || getTranslation(lang, "home.universityOther"),
       universityFocus: uniInfo.focus,
       universityPrompt: uniInfo.promptInstruction,
       aiSettings: AppState.aiSettings
-    });
+    };
 
-    this.setProgress(100, getTranslation(lang, "home.generatingContent"));
+    // المرحلة 1: توليد الملخص أولاً وعرضه فوراً للمستخدم
+    this.setProgress(80, getTranslation(lang, "home.generatingSummary"));
+    const summaryContent = await generateSummaryWithAI(rawText, options);
+    this.setProgress(100, getTranslation(lang, "home.generatingSummary"));
 
     const lectureRecord = {
       id: `lec_${Date.now()}`,
       fileName,
       date: new Date().toISOString(),
-      universityName: uniInfo.name || getTranslation(lang, "home.universityOther"),
+      universityName: options.universityName,
       lang,
       mode,
       rawText: rawText.slice(0, 35000),
-      content: generated,
+      content: summaryContent,
       lastScore: null,
       bestScore: null
     };
 
     AppState.currentLecture = lectureRecord;
+    AppState.quizGeneratingLectureId = lectureRecord.id;
     ResultsHistory.saveLecture(lectureRecord);
     SummaryView.render();
     QuizManager.updateAvailableHint();
     this.switchView("summary");
+
+    // المرحلة 2: توليد الأسئلة التفاعلية والبطاقات في الخلفية أثناء مراجعة الملخص
+    this.generateQuizInBackground(lectureRecord, rawText, options);
+  },
+
+  async generateQuizInBackground(lectureRecord, rawText, options) {
+    try {
+      const quizContent = await generateQuizWithAI(rawText, options);
+      lectureRecord.content = {
+        ...lectureRecord.content,
+        ...quizContent
+      };
+      ResultsHistory.saveLecture(lectureRecord);
+
+      if (AppState.quizGeneratingLectureId === lectureRecord.id) {
+        AppState.quizGeneratingLectureId = null;
+      }
+      if (AppState.currentLecture?.id === lectureRecord.id) {
+        SummaryView.render();
+        QuizManager.updateAvailableHint();
+        showToast(getTranslation(AppState.lang, "summary.quizReadyToast"));
+      }
+    } catch (err) {
+      if (AppState.quizGeneratingLectureId === lectureRecord.id) {
+        AppState.quizGeneratingLectureId = null;
+      }
+      if (AppState.currentLecture?.id === lectureRecord.id) {
+        SummaryView.render();
+        QuizManager.updateAvailableHint();
+        showToast(this.mapErrorToMessage(err));
+      }
+    }
   },
 
   mapErrorToMessage(err) {

@@ -36,6 +36,7 @@ const TRANSLATIONS = {
       readingPdf: "جاري قراءة صفحات PDF...",
       readingPageProgress: "جاري استخراج النص: صفحة {current} من {total}",
       generatingContent: "جاري بناء الملخص الذكي وتوليد الأسئلة...",
+      generatingSummary: "جاري استخلاص الملخص الذكي...",
       selectedFile: "الملف المحدد:",
       fileSizeKb: "{size} ك.ب",
       clearFile: "إزالة",
@@ -68,7 +69,9 @@ const TRANSLATIONS = {
       termsLabel: "المصطلحات المفتاحية:",
       startQuizBtn: "ابدأ الاختبار الآن",
       backToUploadBtn: "رفع محاضرة أخرى",
-      regenerateBtn: "إعادة التوليد"
+      regenerateBtn: "إعادة التوليد",
+      generatingQuizBadge: "⏳ جاري تجهيز الأسئلة في الخلفية...",
+      quizReadyToast: "✅ الأسئلة والبطاقات التعليمية جاهزة الآن!"
     },
     quiz: {
       setupTitle: "إعداد الاختبار التفاعلي",
@@ -77,6 +80,7 @@ const TRANSLATIONS = {
       countCustom: "مخصص",
       countCustomPlaceholder: "أدخل العدد (مثلاً 8)",
       availableHint: "المتاح من هذه المحاضرة: {count} عنصر",
+      generatingInBackground: "جاري تجهيز الأسئلة التفاعلية في الخلفية، ستظهر هنا تلقائياً خلال لحظات...",
       typeLabel: "نمط الأسئلة",
       typeMixed: "مزيج شامل",
       typeMcq: "اختيار من متعدد",
@@ -217,6 +221,7 @@ const TRANSLATIONS = {
       readingPdf: "Lecture du PDF en cours...",
       readingPageProgress: "Extraction du texte : page {current} sur {total}",
       generatingContent: "Génération du résumé et des questions...",
+      generatingSummary: "Génération du résumé intelligent...",
       selectedFile: "Fichier sélectionné :",
       fileSizeKb: "{size} Ko",
       clearFile: "Retirer",
@@ -249,7 +254,9 @@ const TRANSLATIONS = {
       termsLabel: "Termes clés :",
       startQuizBtn: "Commencer le quiz",
       backToUploadBtn: "Importer un autre cours",
-      regenerateBtn: "Régénérer"
+      regenerateBtn: "Régénérer",
+      generatingQuizBadge: "⏳ Génération des questions en arrière-plan...",
+      quizReadyToast: "✅ Les questions et cartes sont prêtes !"
     },
     quiz: {
       setupTitle: "Configuration du quiz",
@@ -258,6 +265,7 @@ const TRANSLATIONS = {
       countCustom: "Personnalisé",
       countCustomPlaceholder: "Ex : 8",
       availableHint: "Disponible pour ce cours : {count} éléments",
+      generatingInBackground: "Génération des questions en arrière-plan, elles apparaîtront ici automatiquement...",
       typeLabel: "Format des questions",
       typeMixed: "Mixte",
       typeMcq: "QCM",
@@ -398,6 +406,7 @@ const TRANSLATIONS = {
       readingPdf: "Reading PDF pages...",
       readingPageProgress: "Extracting text: page {current} of {total}",
       generatingContent: "Building smart summary & generating questions...",
+      generatingSummary: "Building smart summary...",
       selectedFile: "Selected file:",
       fileSizeKb: "{size} KB",
       clearFile: "Remove",
@@ -430,7 +439,9 @@ const TRANSLATIONS = {
       termsLabel: "Key terms:",
       startQuizBtn: "Start Quiz",
       backToUploadBtn: "Upload Another Lecture",
-      regenerateBtn: "Regenerate"
+      regenerateBtn: "Regenerate",
+      generatingQuizBadge: "⏳ Generating quiz in background...",
+      quizReadyToast: "✅ Quiz questions & flashcards are ready!"
     },
     quiz: {
       setupTitle: "Quiz Setup",
@@ -439,6 +450,7 @@ const TRANSLATIONS = {
       countCustom: "Custom",
       countCustomPlaceholder: "e.g. 8",
       availableHint: "Available from this lecture: {count} items",
+      generatingInBackground: "Generating interactive questions in the background, they will appear here automatically...",
       typeLabel: "Question Format",
       typeMixed: "Mixed",
       typeMcq: "Multiple Choice",
