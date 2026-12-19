@@ -1,0 +1,23 @@
+{
+  "name": "easy-course",
+  "version": "1.0.0",
+  "description": "Easy Course - Transform PDF lectures into smart summaries and interactive quizzes",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "mkdir -p public/libs && cp node_modules/@vercel/analytics/dist/index.mjs public/libs/vercel-analytics.mjs",
+    "postinstall": "npm run build",
+    "deploy": "vercel"
+  },
+  "keywords": [
+    "education",
+    "pdf",
+    "quiz",
+    "learning"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
