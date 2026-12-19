@@ -17,6 +17,11 @@
   <script src="config.js" defer></script>
   <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
+  <!-- Vercel Web Analytics -->
+  <script type="module">
+    import { inject } from '/public/libs/vercel-analytics.mjs';
+    inject();
+  </script>
 </head>
 <body>
   <!-- رابط التخطي لتحسين إمكانية الوصول عبر لوحة المفاتيح -->
