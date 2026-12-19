@@ -19,7 +19,18 @@ function collectApiKeys(env) {
 
 let rrIndex = 0;
 
-async function callOpenAiCompatible({ url, apiKey, model, systemPrompt, userPrompt, extraHeaders = {} }) {
+async function callOpenAiCompatible({ url, apiKey, model, systemPrompt, userPrompt, extraHeaders = {}, useJsonFormat = true }) {
+  const payload = {
+    model,
+    temperature: 0.3,
+    messages: [
+      ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+      { role: "user", content: userPrompt }
+    ]
+  };
+  if (useJsonFormat) {
+    payload.response_format = { type: "json_object" };
+  }
   const res = await fetch(url, {
     method: "POST",
     headers: {
@@ -27,15 +38,7 @@ async function callOpenAiCompatible({ url, apiKey, model, systemPrompt, userProm
       Authorization: `Bearer ${apiKey}`,
       ...extraHeaders
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.3,
-      response_format: { type: "json_object" },
-      messages: [
-        ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
-        { role: "user", content: userPrompt }
-      ]
-    })
+    body: JSON.stringify(payload)
   });
   const text = await res.text();
   if (!res.ok) {
@@ -113,12 +116,23 @@ module.exports = async function handler(req, res) {
     });
   }
   if (openRouterKey) {
-    fallbacks.push({
-      url: "https://openrouter.ai/api/v1/chat/completions",
-      apiKey: openRouterKey,
-      model: process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
-      extraHeaders: { "HTTP-Referer": "https://easy-course-indol.vercel.app" }
-    });
+    const orModels = process.env.OPENROUTER_MODEL
+      ? [process.env.OPENROUTER_MODEL]
+      : [
+          "openrouter/free",
+          "google/gemma-3-27b-it:free",
+          "meta-llama/llama-3.3-70b-instruct:free",
+          "mistralai/mistral-small-3.1-24b-instruct:free"
+        ];
+    for (const orModel of orModels) {
+      fallbacks.push({
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey: openRouterKey,
+        model: orModel,
+        useJsonFormat: false,
+        extraHeaders: { "HTTP-Referer": "https://easy-course-indol.vercel.app" }
+      });
+    }
   }
 
   for (const fb of fallbacks) {
