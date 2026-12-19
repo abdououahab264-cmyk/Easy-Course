@@ -89,7 +89,6 @@ const AppState = {
   aiSettings: { ...DEFAULT_AI_SETTINGS },
   selectedFile: null,
   currentLecture: null, // المحاضرة النشطة حالياً (تحتوي summary, mcq, tf, flashcards...)
-  quizGeneratingLectureId: null, // معرف المحاضرة التي يجري توليد أسئلتها في الخلفية
   quizSession: null,    // جلسة الاختبار الحالية
   lastResults: null     // نتائج آخر اختبار
 };
@@ -1233,17 +1232,11 @@ const SummaryView = {
         ? getTranslation(lang, "summary.modeAiBadge")
         : getTranslation(lang, "summary.modeOfflineBadge");
 
-    const isGeneratingQuiz = AppState.quizGeneratingLectureId === lecture.id;
-    const generatingBadgeHtml = isGeneratingQuiz
-      ? `<span class="pill pill-accent">${escapeHtml(getTranslation(lang, "summary.generatingQuizBadge"))}</span>`
-      : "";
-
     metaEl.innerHTML = `
       <span class="pill">📄 ${escapeHtml(getTranslation(lang, "summary.sourceBadge"))} ${escapeHtml(lecture.fileName)}</span>
       <span class="pill pill-secondary">🎓 ${escapeHtml(getTranslation(lang, "summary.universityBadge"))} ${escapeHtml(lecture.universityName)}</span>
       <span class="pill pill-accent">${escapeHtml(modeLabel)}</span>
       <span class="pill">${escapeHtml(getTranslation(lang, "summary.pointsCount", { count: lecture.content.summary.length }))}</span>
-      ${generatingBadgeHtml}
     `;
 
     // جمع أبرز المصطلحات المفتاحية
@@ -1367,14 +1360,6 @@ const QuizManager = {
       setupControls.classList.add("hidden");
       launchBtn.disabled = true;
       hintEl.textContent = "";
-      return;
-    }
-
-    if (AppState.quizGeneratingLectureId === AppState.currentLecture.id) {
-      emptyWarn.classList.add("hidden");
-      setupControls.classList.remove("hidden");
-      launchBtn.disabled = true;
-      hintEl.textContent = getTranslation(AppState.lang, "quiz.generatingInBackground");
       return;
     }
 
@@ -2376,71 +2361,38 @@ const UIController = {
     const lang = AppState.lang;
     const uniInfo = this.getSelectedUniversityInfo();
     const mode = "ai";
-    const options = {
+
+    this.setProgress(80, getTranslation(lang, "home.generatingContent"));
+
+    const generated = await generateContent(rawText, {
       mode,
       lang,
       universityName: uniInfo.name || getTranslation(lang, "home.universityOther"),
       universityFocus: uniInfo.focus,
       universityPrompt: uniInfo.promptInstruction,
       aiSettings: AppState.aiSettings
-    };
+    });
 
-    // المرحلة 1: توليد الملخص أولاً وعرضه فوراً للمستخدم
-    this.setProgress(80, getTranslation(lang, "home.generatingSummary"));
-    const summaryContent = await generateSummaryWithAI(rawText, options);
-    this.setProgress(100, getTranslation(lang, "home.generatingSummary"));
+    this.setProgress(100, getTranslation(lang, "home.generatingContent"));
 
     const lectureRecord = {
       id: `lec_${Date.now()}`,
       fileName,
       date: new Date().toISOString(),
-      universityName: options.universityName,
+      universityName: uniInfo.name || getTranslation(lang, "home.universityOther"),
       lang,
       mode,
       rawText: rawText.slice(0, 35000),
-      content: summaryContent,
+      content: generated,
       lastScore: null,
       bestScore: null
     };
 
     AppState.currentLecture = lectureRecord;
-    AppState.quizGeneratingLectureId = lectureRecord.id;
     ResultsHistory.saveLecture(lectureRecord);
     SummaryView.render();
     QuizManager.updateAvailableHint();
     this.switchView("summary");
-
-    // المرحلة 2: توليد الأسئلة التفاعلية والبطاقات في الخلفية أثناء مراجعة الملخص
-    this.generateQuizInBackground(lectureRecord, rawText, options);
-  },
-
-  async generateQuizInBackground(lectureRecord, rawText, options) {
-    try {
-      const quizContent = await generateQuizWithAI(rawText, options);
-      lectureRecord.content = {
-        ...lectureRecord.content,
-        ...quizContent
-      };
-      ResultsHistory.saveLecture(lectureRecord);
-
-      if (AppState.quizGeneratingLectureId === lectureRecord.id) {
-        AppState.quizGeneratingLectureId = null;
-      }
-      if (AppState.currentLecture?.id === lectureRecord.id) {
-        SummaryView.render();
-        QuizManager.updateAvailableHint();
-        showToast(getTranslation(AppState.lang, "summary.quizReadyToast"));
-      }
-    } catch (err) {
-      if (AppState.quizGeneratingLectureId === lectureRecord.id) {
-        AppState.quizGeneratingLectureId = null;
-      }
-      if (AppState.currentLecture?.id === lectureRecord.id) {
-        SummaryView.render();
-        QuizManager.updateAvailableHint();
-        showToast(this.mapErrorToMessage(err));
-      }
-    }
   },
 
   mapErrorToMessage(err) {
