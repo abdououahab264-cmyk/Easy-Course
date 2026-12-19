@@ -132,6 +132,54 @@ const PRESET_THEMES = {
  */
 const UNIVERSITIES_CONFIG = [
   {
+    id: "bac",
+    name: {
+      ar: "البكالوريا (BAC)",
+      fr: "Baccalauréat (BAC)",
+      en: "Baccalaureate (BAC)"
+    },
+    focus: "bac",
+    styleLabel: {
+      ar: "منهجية امتحان البكالوريا (تحليل، تمارين نموذجية، ومصطلحات)",
+      fr: "Méthodologie du Baccalauréat (analyse, exercices types et concepts)",
+      en: "Baccalaureate exam style (analysis, standard exercises & key concepts)"
+    },
+    promptInstruction:
+      "Adapt to Baccalaureate (BAC) exam standards: clear structured methodology, core definitions, step-by-step problem solving, and official exam-style questions."
+  },
+  {
+    id: "lycee",
+    name: {
+      ar: "التعليم الثانوي (Lycée)",
+      fr: "Lycée (Enseignement secondaire)",
+      en: "High School (Lycée)"
+    },
+    focus: "lycee",
+    styleLabel: {
+      ar: "تركيز على الفهم المنهجي وتمارين الطور الثانوي",
+      fr: "Focus sur la compréhension méthodique et exercices du lycée",
+      en: "Focus on structured comprehension & high school exercises"
+    },
+    promptInstruction:
+      "Adapt to High School (Lycée) level: clear explanations, key concepts, and progressive comprehension and application questions."
+  },
+  {
+    id: "cem",
+    name: {
+      ar: "التعليم المتوسط (BEM / المتوسط)",
+      fr: "Collège / BEM (Enseignement moyen)",
+      en: "Middle School (BEM)"
+    },
+    focus: "cem",
+    styleLabel: {
+      ar: "تبسيط المفاهيم وأسئلة شهادة التعليم المتوسط",
+      fr: "Concepts simplifiés et préparation au BEM",
+      en: "Simplified concepts & middle school (BEM) exam preparation"
+    },
+    promptInstruction:
+      "Adapt to Middle School (CEM / BEM) level: clear, accessible language, foundational definitions, and direct comprehension questions suitable for BEM students."
+  },
+  {
     id: "algiers1",
     name: {
       ar: "جامعة الجزائر 1 (بن يوسف بن خدة)",
