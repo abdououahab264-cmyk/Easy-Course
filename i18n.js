@@ -54,6 +54,7 @@ const TRANSLATIONS = {
       insufficientText: "النص المستخرج من الملف قصير جداً ({chars} حرفاً) ولا يكفي لتوليد ملخص واختبار دقيقين.",
       apiKeyMissing: "التوليد بالذكاء الاصطناعي يتطلب مفتاح API. أضف المفتاح في «إعدادات API» أولاً.",
       apiRequestFailed: "فشل الاتصال بخدمة الذكاء الاصطناعي: {reason}",
+      aiBusy: "المنصة تشهد ضغطاً كبيراً حالياً بسبب كثرة الطلبات. يرجى إعادة المحاولة بعد قليل.",
       invalidJsonSchema: "استجابة النموذج لم تطابق البنية المطلوبة (JSON غير صالح). يرجى إعادة المحاولة.",
       noQuizAvailable: "يرجى رفع محاضرة أولاً أو فتح محاضرة من السجل لبدء الاختبار.",
       storageQuota: "تعذر الحفظ في المتصفح (قد تكون مساحة التخزين المحلية ممتلئة)."
@@ -239,6 +240,7 @@ const TRANSLATIONS = {
       insufficientText: "Le texte extrait est trop court ({chars} caractères) pour générer un quiz pertinent.",
       apiKeyMissing: "La génération par IA nécessite une clé API. Ajoutez-la dans « Paramètres API ».",
       apiRequestFailed: "Échec de la requête IA : {reason}",
+      aiBusy: "Le service connaît une forte affluence actuellement. Veuillez réessayer dans un moment.",
       invalidJsonSchema: "La réponse du modèle ne respecte pas le schéma JSON attendu. Veuillez réessayer.",
       noQuizAvailable: "Veuillez d'abord importer un cours ou en ouvrir un depuis l'historique.",
       storageQuota: "Impossible de sauvegarder dans le navigateur (stockage local plein)."
@@ -424,6 +426,7 @@ const TRANSLATIONS = {
       insufficientText: "Extracted text is too short ({chars} chars) to build a meaningful summary and quiz.",
       apiKeyMissing: "AI generation requires an API key. Please add it in «API Settings».",
       apiRequestFailed: "AI request failed: {reason}",
+      aiBusy: "The service is currently experiencing high traffic. Please try again shortly.",
       invalidJsonSchema: "The model response did not match the required JSON schema. Please try again.",
       noQuizAvailable: "Please upload a lecture first or open one from your history.",
       storageQuota: "Failed to save to localStorage (browser storage may be full)."

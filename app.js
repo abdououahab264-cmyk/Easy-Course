@@ -684,7 +684,7 @@ async function requestAiJson(systemPrompt, userPrompt, ai = {}) {
   try {
     if (ai.provider === "gemini") {
       const primaryModel = normalizeGeminiModel(ai.model);
-      const fallbackModels = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-4-neon", "gemini-4-hydrogen"];
+      const fallbackModels = ["gemini-3.8-flash", "gemini-4-hydrogen"];
       const candidateModels = [...new Set([primaryModel, ...fallbackModels])];
       const useInteractions =
         isProxyEndpoint || String(ai.endpoint || "").includes("/interactions");
@@ -728,6 +728,9 @@ async function requestAiJson(systemPrompt, userPrompt, ai = {}) {
           if (isTransient && i < candidateModels.length - 1) {
             continue;
           }
+          if (res.status === 429 || res.status === 503) {
+            throw new Error("AI_BUSY");
+          }
           throw new Error(lastErrReason);
         }
         const json = await res.json();
@@ -763,13 +766,16 @@ async function requestAiJson(systemPrompt, userPrompt, ai = {}) {
       });
       if (!res.ok) {
         const errBody = await res.text();
+        if (res.status === 429 || res.status === 503) {
+          throw new Error("AI_BUSY");
+        }
         throw new Error(extractApiErrorReason(res.status, errBody));
       }
       const json = await res.json();
       rawResponseText = json?.choices?.[0]?.message?.content || "";
     }
   } catch (err) {
-    if (err?.message === "API_KEY_MISSING") throw err;
+    if (err?.message === "API_KEY_MISSING" || err?.message === "AI_BUSY") throw err;
     const wrapped = new Error("API_REQUEST_FAILED");
     wrapped.reason = err.message || "Network error";
     throw wrapped;
@@ -796,7 +802,7 @@ function getOutputLangName(langCode) {
 /* المرحلة 1: توليد الملخص الذكي والمصطلحات بسرعة */
 async function generateSummaryWithAI(text, options) {
   const outputLang = getOutputLangName(options.lang);
-  const userPrompt = `Lecture Content:\n"""\n${text.slice(0, 26000)}\n"""`;
+  const userPrompt = `Lecture Content:\n"""\n${text.slice(0, 18000)}\n"""`;
   const systemPrompt = `You are an expert university professor.
 Analyze the provided lecture text and output ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
 {
@@ -2456,6 +2462,8 @@ const UIController = {
         return getTranslation(lang, "errors.insufficientText", { chars: err.chars || 0 });
       case "API_KEY_MISSING":
         return getTranslation(lang, "errors.apiKeyMissing");
+      case "AI_BUSY":
+        return getTranslation(lang, "errors.aiBusy");
       case "API_REQUEST_FAILED":
         return getTranslation(lang, "errors.apiRequestFailed", { reason: err.reason || "" });
       case "INVALID_JSON_SCHEMA":
