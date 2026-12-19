@@ -1728,7 +1728,6 @@ h1, h2, h3, .btn, .nav-tab {
     display: inline;
   }
 
-  .home-options-grid,
   .quiz-setup-grid,
   .history-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
