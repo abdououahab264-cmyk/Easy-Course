@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="260" height="166" viewBox="0 0 260 166" fill="none">
+  <defs>
+    <linearGradient id="sky" x1=".35" y1="0" x2=".62" y2="1">
+      <stop stop-color="#c4fcff"/><stop offset=".23" stop-color="#61cfff"/><stop offset=".69" stop-color="#3182ff"/><stop offset="1" stop-color="#1a47de"/>
+    </linearGradient>
+    <linearGradient id="edge"><stop stop-color="#50b9ff"/><stop offset=".13" stop-color="#2453d3"/><stop offset=".48" stop-color="#082d9c"/><stop offset=".88" stop-color="#1547e9"/><stop offset="1" stop-color="#47daff"/></linearGradient>
+    <linearGradient id="rim" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9defff"/><stop offset="1" stop-color="#5797ff"/></linearGradient>
+    <linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#affcff"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#3feeff" stop-opacity=".8"/><stop offset="1" stop-color="#2774ff" stop-opacity="0"/></radialGradient>
+    <path id="cloud" d="M81 121a35 35 0 0 1-2-70 49 49 0 0 1 94-3 37 37 0 0 1 6 73Z"/>
+    <path id="arrow" d="M130 135V61m-27 27 27-27 27 27" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="spark" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12" fill="#70eaff"/>
+  </defs>
+  <ellipse cx="130" cy="148" rx="90" ry="14" fill="url(#glow)"/>
+  <ellipse cx="130" cy="148" rx="63" ry="8" stroke="#43b9ff" stroke-opacity=".65"/>
+  <use xlink:href="#cloud" y="8" fill="url(#edge)"/>
+  <use xlink:href="#cloud" fill="url(#sky)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M85 55Q99 8 148 28M174 54Q195 54 204 73" stroke="white" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+  <use xlink:href="#arrow" y="6" stroke="#154fcf"/>
+  <use xlink:href="#arrow" stroke="url(#ice)"/>
+  <use xlink:href="#spark" x="48" y="30"/><use xlink:href="#spark" x="230" y="107"/>
+  <use xlink:href="#spark" transform="translate(197 24) scale(.65)"/>
+  <circle cx="21" cy="82" r="3" fill="#438aff"/><circle cx="232" cy="51" r="4" fill="#438aff"/>
+</svg>

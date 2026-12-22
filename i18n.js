@@ -19,12 +19,18 @@ const TRANSLATIONS = {
     },
     home: {
       badge: "منصة تعليمية تفاعلية",
-      heroTitle: "ذاكر بذكاء: حوّل محاضرات PDF إلى ملخصات واختبارات فورية",
-      dropTitle: "اسحب ملف المحاضرة (PDF) وأفلته هنا",
-      dropSubtitle: "أو انقر لاختيار ملف من جهازك",
+      heroTitle: "ذاكر بذكاء،",
+      heroAccent: "تفوّق بثقة.",
+      heroSummary: "لخّص أسرع.",
+      heroQuiz: "اختبر نفسك.",
+      upload: "ارفع محاضرتك",
+      library: "محاضراتي",
+      analysisSettings: "إعدادات التحليل",
+      dropTitle: "اسحب ملف PDF هنا",
+      dropSubtitle: "أو اختره من جهازك",
       chooseFile: "اختيار ملف PDF",
-      fileLimitHint: "يدعم ملفات PDF النصية (العربية، الفرنسية، الإنجليزية)",
-      universityLabel: "اختر المستوى الدراسي أو الجامعة لتكييف أسلوب الأسئلة",
+      fileLimitHint: "PDF نصّي بالعربية أو الفرنسية أو الإنجليزية",
+      universityLabel: "المستوى الدراسي أو الجامعة",
       universityOther: "مستوى أو جامعة أخرى (إدخال يدوي)",
       customUniversityPlaceholder: "اكتب اسم المستوى الدراسي أو الجامعة هنا...",
       universityStylePrefix: "نمط الأسئلة:",
@@ -32,7 +38,7 @@ const TRANSLATIONS = {
       modeLabel: "وضع التوليد",
       modeAi: "الذكاء الاصطناعي — Google Gemini (يتطلب مفتاح API)",
       noApiKeyNotice: "ملاحظة: لم يتم إدخال مفتاح API بعد، يرجى إضافته من «إعدادات API» لبدء التوليد.",
-      processBtn: "تحليل المحاضرة وتوليد المحتوى",
+      processBtn: "إنشاء الملخص والاختبار",
       readingPdf: "جاري قراءة صفحات PDF...",
       readingPageProgress: "جاري استخراج النص: صفحة {current} من {total}",
       generatingContent: "جاري بناء الملخص الذكي وتوليد الأسئلة...",
@@ -60,6 +66,8 @@ const TRANSLATIONS = {
       storageQuota: "تعذر الحفظ في المتصفح (قد تكون مساحة التخزين المحلية ممتلئة)."
     },
     summary: {
+      emptyTitle: "ابدأ ملخّصك",
+      empty: "ارفع ملف PDF أو اختر محاضرة من سجلك.",
       title: "الملخص الذكي للمحاضرة",
       subtitle: "أبرز النقاط والمفاهيم المستخلصة والمصطلحات المحورية",
       sourceBadge: "المصدر:",
@@ -117,6 +125,7 @@ const TRANSLATIONS = {
       timeUpAlert: "انتهى الوقت المحدد! تم احتساب إجاباتك الحالية."
     },
     results: {
+      subtitle: "راجع نتائج اختباراتك وتابع تقدّمك وافتح محاضراتك المحفوظة.",
       title: "التقويم ونتيجة الاستيعاب",
       scoreLabel: "مستوى الاستيعاب",
       ratingExcellent: "ممتاز! إتقان رائع للمحاضرة",
@@ -148,6 +157,7 @@ const TRANSLATIONS = {
       confirmClearHistory: "هل أنت متأكد من حذف جميع المحاضرات من السجل الشخصي؟"
     },
     settings: {
+      reduceMotion: "إيقاف الحركات والانتقالات",
       title: "إعدادات الذكاء الاصطناعي والمنصة",
       subtitle: "يُحفظ مفتاح API محلياً في متصفحك فقط ولا يُرسل لأي طرف ثالث سوى مزوّد الخدمة المختار.",
       providerLabel: "مزوّد النموذج اللغوي",
@@ -186,7 +196,9 @@ const TRANSLATIONS = {
       copiedToast: "تم النسخ إلى الحافظة!"
     },
     footer: {
-      followInstagram: "تابعنا على إنستاغرام"
+      designer: "مصمّم الموقع:",
+      feedback: "لتقييم المنصة أو طرح سؤال، راسل المصمّم على إنستغرام.",
+      contact: "تواصل مع المصمّم"
     }
   },
 
@@ -205,12 +217,18 @@ const TRANSLATIONS = {
     },
     home: {
       badge: "Plateforme éducative interactive",
-      heroTitle: "Révisez mieux : transformez vos cours PDF en résumés et quiz interactifs",
-      dropTitle: "Glissez-déposez votre cours PDF ici",
-      dropSubtitle: "ou cliquez pour sélectionner un fichier",
+      heroTitle: "Révisez mieux,",
+      heroAccent: "réussissez.",
+      heroSummary: "résumez vite.",
+      heroQuiz: "testez-vous.",
+      upload: "Importer un PDF",
+      library: "Mes cours",
+      analysisSettings: "Paramètres d’analyse",
+      dropTitle: "Déposez votre PDF ici",
+      dropSubtitle: "ou sélectionnez-le sur votre appareil",
       chooseFile: "Choisir un fichier PDF",
-      fileLimitHint: "Prend en charge les PDF textuels (Arabe, Français, Anglais)",
-      universityLabel: "Niveau d'études ou université (adapte le style des questions)",
+      fileLimitHint: "PDF texte en arabe, français ou anglais",
+      universityLabel: "Niveau d’études ou université",
       universityOther: "Autre niveau ou université (saisie manuelle)",
       customUniversityPlaceholder: "Entrez le niveau d'études ou l'université...",
       universityStylePrefix: "Style de questions :",
@@ -218,7 +236,7 @@ const TRANSLATIONS = {
       modeLabel: "Mode de génération",
       modeAi: "Intelligence Artificielle — Google Gemini (clé API requise)",
       noApiKeyNotice: "Astuce : aucune clé API enregistrée. Ajoutez-en une dans « Paramètres API » pour lancer la génération.",
-      processBtn: "Analyser le PDF et générer",
+      processBtn: "Créer le résumé et le quiz",
       readingPdf: "Lecture du PDF en cours...",
       readingPageProgress: "Extraction du texte : page {current} sur {total}",
       generatingContent: "Génération du résumé et des questions...",
@@ -246,6 +264,8 @@ const TRANSLATIONS = {
       storageQuota: "Impossible de sauvegarder dans le navigateur (stockage local plein)."
     },
     summary: {
+      emptyTitle: "Créez votre résumé",
+      empty: "Importez un PDF ou choisissez un cours dans votre historique.",
       title: "Résumé intelligent du cours",
       subtitle: "Points clés extraits et terminologie essentielle mise en évidence",
       sourceBadge: "Source :",
@@ -303,6 +323,7 @@ const TRANSLATIONS = {
       timeUpAlert: "Temps écoulé ! Vos réponses actuelles ont été enregistrées."
     },
     results: {
+      subtitle: "Consultez vos résultats, suivez vos progrès et retrouvez vos cours enregistrés.",
       title: "Évaluation & Score de maîtrise",
       scoreLabel: "Maîtrise",
       ratingExcellent: "Excellent ! Très bonne maîtrise du cours",
@@ -334,6 +355,7 @@ const TRANSLATIONS = {
       confirmClearHistory: "Voulez-vous vraiment supprimer tout l'historique ?"
     },
     settings: {
+      reduceMotion: "Désactiver les animations et les transitions",
       title: "Paramètres IA et plateforme",
       subtitle: "Votre clé API est stockée uniquement dans votre navigateur (localStorage).",
       providerLabel: "Fournisseur LLM",
@@ -372,7 +394,9 @@ const TRANSLATIONS = {
       copiedToast: "Copié dans le presse-papiers !"
     },
     footer: {
-      followInstagram: "Suivre sur Instagram"
+      designer: "Site conçu par",
+      feedback: "Pour donner votre avis ou poser une question, écrivez au créateur sur Instagram.",
+      contact: "Contacter le créateur"
     }
   },
 
@@ -391,12 +415,18 @@ const TRANSLATIONS = {
     },
     home: {
       badge: "Interactive Learning Platform",
-      heroTitle: "Study Smarter: Turn PDF Lectures into Summaries & Interactive Quizzes",
-      dropTitle: "Drag & drop your lecture PDF here",
-      dropSubtitle: "or click to browse from your device",
+      heroTitle: "Study smarter,",
+      heroAccent: "excel with ease.",
+      heroSummary: "summarize faster.",
+      heroQuiz: "test yourself.",
+      upload: "Upload PDF",
+      library: "My lectures",
+      analysisSettings: "Analysis settings",
+      dropTitle: "Drop your PDF here",
+      dropSubtitle: "or select it from your device",
       chooseFile: "Choose PDF File",
-      fileLimitHint: "Supports text-based PDFs (Arabic, French, English)",
-      universityLabel: "Select Study Level or University (adapts question style)",
+      fileLimitHint: "Text-based PDF in Arabic, French or English",
+      universityLabel: "Study level or university",
       universityOther: "Other level or university (enter manually)",
       customUniversityPlaceholder: "Enter your study level or university...",
       universityStylePrefix: "Question style:",
@@ -404,7 +434,7 @@ const TRANSLATIONS = {
       modeLabel: "Generation Mode",
       modeAi: "AI Mode — Google Gemini (requires API key)",
       noApiKeyNotice: "Tip: No API key configured yet. Add one in «API Settings» to generate content.",
-      processBtn: "Analyze Lecture & Generate",
+      processBtn: "Generate summary and quiz",
       readingPdf: "Reading PDF pages...",
       readingPageProgress: "Extracting text: page {current} of {total}",
       generatingContent: "Building smart summary & generating questions...",
@@ -432,6 +462,8 @@ const TRANSLATIONS = {
       storageQuota: "Failed to save to localStorage (browser storage may be full)."
     },
     summary: {
+      emptyTitle: "Create your summary",
+      empty: "Upload a PDF or choose a lecture from your history.",
       title: "Smart Lecture Summary",
       subtitle: "Key takeaways and highlighted core terminology",
       sourceBadge: "Source:",
@@ -489,6 +521,7 @@ const TRANSLATIONS = {
       timeUpAlert: "Time is up! Your current answers have been submitted."
     },
     results: {
+      subtitle: "Review your scores, track your progress and revisit saved lectures.",
       title: "Evaluation & Mastery Score",
       scoreLabel: "Mastery Score",
       ratingExcellent: "Excellent! Outstanding grasp of the lecture",
@@ -520,6 +553,7 @@ const TRANSLATIONS = {
       confirmClearHistory: "Are you sure you want to delete all saved lectures?"
     },
     settings: {
+      reduceMotion: "Disable animations and transitions",
       title: "AI & Platform Settings",
       subtitle: "Your API key is stored locally in your browser only and sent solely to your chosen API provider.",
       providerLabel: "LLM Provider",
@@ -558,7 +592,9 @@ const TRANSLATIONS = {
       copiedToast: "Copied to clipboard!"
     },
     footer: {
-      followInstagram: "Follow on Instagram"
+      designer: "Website designed by",
+      feedback: "To share feedback or ask a question, message the designer on Instagram.",
+      contact: "Contact the designer"
     }
   }
 };
@@ -583,3 +619,5 @@ function getTranslation(lang, keyPath, vars = {}) {
     vars[k] !== undefined ? String(vars[k]) : `{${k}}`
   );
 }
+
+export { TRANSLATIONS, getTranslation };

@@ -1,30 +1,31 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-color-mode="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Easy Course</title>
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" type="image/svg+xml" href="course-metal.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
   />
   <link rel="stylesheet" href="style.css" />
   <!-- المكتبة الخارجية الوحيدة المسموح بها: pdf.js عبر CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="config.js" defer></script>
-  <script src="i18n.js" defer></script>
-  <script src="app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="sky-journey" aria-hidden="true"></div>
+  <div class="water" aria-hidden="true"></div>
   <!-- رابط التخطي لتحسين إمكانية الوصول عبر لوحة المفاتيح -->
   <a href="#main-content" class="skip-link" data-i18n="nav.home">الرئيسية</a>
 
   <!-- الشريط العلوي -->
   <header class="topbar" role="banner">
-    <div class="container topbar-inner">
+    <div class="container tw:w-full tw:max-w-[1160px] tw:mx-auto tw:px-[clamp(0.85rem,3vw,1.5rem)] topbar-inner">
       <!-- الشعار (يدعم الضغط المطول لفتح لوحة التخصيص المخفية) -->
       <button
         type="button"
@@ -33,16 +34,20 @@
         aria-label="Logo"
         data-i18n-title="nav.customizeHint"
       >
-        <img src="logo.png" alt="Easy Course" class="brand-logo-img" />
+        <img src="course-metal.svg" alt="Easy Course" class="brand-logo-img" />
         <span class="brand-text" id="brand-name">Easy Course</span>
       </button>
 
       <!-- روابط التنقل بين الصفحات -->
-      <nav class="main-nav" aria-label="Primary Navigation">
-        <button type="button" class="nav-tab active" data-view="home" data-i18n="nav.home">الرئيسية</button>
-        <button type="button" class="nav-tab" data-view="summary" data-i18n="nav.summary">الملخص الذكي</button>
-        <button type="button" class="nav-tab" data-view="quiz" data-i18n="nav.quiz">مركز الاختبارات</button>
-        <button type="button" class="nav-tab" data-view="results" data-i18n="nav.results">التقويم والسجل</button>
+      <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="primary-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+      </button>
+      <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <button type="button" class="nav-tab active" data-view="home"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span data-i18n="nav.home">الرئيسية</span></button>
+        <button type="button" class="nav-tab" data-view="summary"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H5v18h14v-8M8 11h4m-4 5h7M18 2q0 5-5 5 5 0 5 5 0-5 5-5-5 0-5-5Z"/></svg><span data-i18n="nav.summary">الملخص الذكي</span></button>
+        <button type="button" class="nav-tab" data-view="quiz"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9ZM9 14l2 2 4-5"/></svg><span data-i18n="nav.quiz">مركز الاختبارات</span></button>
+        <button type="button" class="nav-tab" data-view="results"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 14h1m4 0h2m-7 3h1"/></svg><span data-i18n="nav.results">التقويم والسجل</span></button>
       </nav>
 
       <!-- أدوات الشريط العلوي: تبديل اللغة، الوضع الداكن، الإعدادات -->
@@ -53,6 +58,13 @@
           <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
         </div>
 
+        <button id="motion-toggle" type="button" class="icon-btn" aria-pressed="false" aria-labelledby="motion-label" data-i18n-title="settings.reduceMotion">
+          <span id="motion-label" class="sr-only" data-i18n="settings.reduceMotion"></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            <path class="play" d="M7 4v16l13-8z"/>
+          </svg>
+        </button>
         <button
           type="button"
           id="theme-mode-btn"
@@ -60,7 +72,7 @@
           aria-label="Toggle Dark Mode"
           data-i18n-title="nav.darkMode"
         >
-          <span id="theme-mode-icon" aria-hidden="true">🌙</span>
+          <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
         </button>
 
         <button
@@ -69,135 +81,146 @@
           class="btn btn-outline btn-sm"
           aria-haspopup="dialog"
         >
-          <span aria-hidden="true">⚙️</span>
-          <span class="hide-sm" data-i18n="nav.settings">إعدادات API</span>
+          <svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 3 2 .9 3-1 2 3.5-2.3 2v3.2l2.3 2-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.3-2v-3.2l-2.3-2 2-3.5 3 1 2-.9ZM12 9a3 3 0 1 0 .01 0"/></svg>
+          <span class="settings-label" data-i18n="nav.settings">إعدادات API</span>
         </button>
       </div>
     </div>
   </header>
 
+  <nav class="section-rail" aria-label="Section navigation">
+    <a href="#view-home"><span data-i18n="nav.home">الرئيسية</span></a>
+    <a href="#upload-panel"><span data-i18n="home.upload">ارفع محاضرتك</span></a>
+    <a href="#recent-lectures"><span data-i18n="home.library">محاضراتي</span></a>
+    <a href="#view-summary"><span data-i18n="nav.summary">الملخص الذكي</span></a>
+    <a href="#view-quiz"><span data-i18n="nav.quiz">مركز الاختبارات</span></a>
+    <a href="#view-results"><span data-i18n="nav.results">التقويم والسجل</span></a>
+  </nav>
+
   <!-- المحتوى الرئيسي -->
-  <main id="main-content" class="container main-container">
+  <main id="main-content" class="container tw:w-full tw:max-w-[1160px] tw:mx-auto tw:px-[clamp(0.85rem,3vw,1.5rem)] main-container">
 
     <!-- ==================== 1) الصفحة الرئيسية ==================== -->
     <section id="view-home" class="view active" aria-labelledby="hero-title">
-      <div class="hero-card card">
-        <span class="pill pill-accent" data-i18n="home.badge">منصة تعليمية تفاعلية</span>
-        <h1 id="hero-title" class="hero-title" data-i18n="home.heroTitle">
-          ذاكر بذكاء: حوّل محاضرات PDF إلى ملخصات واختبارات فورية
-        </h1>
-        <p id="hero-tagline" class="hero-subtitle"></p>
+      <div class="hero-intro">
+        <div class="hero-copy">
+          <div class="hero-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1V9M15 5H23"/></svg><span data-i18n="home.badge"></span></div>
+          <h1 id="hero-title" class="hero-title">
+            <span data-i18n="home.heroTitle">ذاكر بذكاء،</span>
+            <span class="title-rotation">
+              <span data-i18n="home.heroAccent">تفوّق بثقة.</span>
+              <span aria-hidden="true" data-i18n="home.heroSummary">لخّص أسرع.</span>
+              <span aria-hidden="true" data-i18n="home.heroQuiz">اختبر نفسك.</span>
+            </span>
+          </h1>
+          <p id="hero-tagline" class="hero-subtitle"></p>
+          <div class="hero-links tw:flex tw:gap-[16px] tw:mt-[30px]">
+            <a href="#upload-panel" class="upload-link"><span data-i18n="home.upload"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></a>
+            <a href="#recent-lectures-title"><span data-i18n="home.library"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3ZM12 6v15"/></svg></a>
+          </div>
+        </div>
+        <div class="hero-emblem" aria-hidden="true"><img src="course-metal.svg" alt="" /></div>
+        <a class="scroll-link" href="#upload-panel" aria-label="Scroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="m5 6 7 6 7-6m-14 6 7 6 7-6"/></svg></a>
+      </div>
+      <hr class="section-divider" aria-hidden="true" />
+      <section id="upload-panel" aria-labelledby="upload-title">
+        <header class="upload-header">
+          <h2 id="upload-title" data-i18n="home.upload">ارفع محاضرتك</h2>
+          <a href="#view-home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+            <span data-i18n="nav.home">الرئيسية</span>
+          </a>
+        </header>
+        <div class="upload-workspace tw:grid hero-card card">
+          <div class="upload-source tw:flex tw:flex-col tw:gap-[14px]">
+            <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden />
+            <div id="drop-zone" class="drop-zone tw:flex-1 tw:flex tw:flex-col tw:items-center tw:justify-center tw:text-center tw:cursor-pointer">
+              <img class="upload-cloud" src="upload-cloud.svg" alt="" />
+              <h3 class="drop-title" data-i18n="home.dropTitle">اسحب ملف PDF هنا</h3>
+              <p class="drop-subtitle" data-i18n="home.dropSubtitle">أو اختره من جهازك</p>
+              <button type="button" id="choose-file-btn" class="btn btn-primary" aria-describedby="upload-hint">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 7v12a2 2 0 0 0 2 2h14l3-11H6L3 19"/></svg>
+                <span data-i18n="home.chooseFile">اختيار ملف PDF</span>
+              </button>
+              <p class="drop-hint" id="upload-hint" data-i18n="home.fileLimitHint"></p>
+            </div>
+            <div id="selected-file-bar" class="selected-file-bar hidden" role="status">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6"/></svg>
+              <div class="selected-file-info">
+                <strong id="selected-file-name" dir="auto"></strong>
+                <span id="selected-file-size" class="muted"></span>
+              </div>
+              <button type="button" id="clear-file-btn" class="btn btn-ghost btn-sm" data-i18n="home.clearFile">إزالة</button>
+            </div>
+          </div>
+          <div class="upload-settings">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span data-i18n="home.analysisSettings">إعدادات التحليل</span></h3>
+            <!-- إعدادات التحليل: اختيار الجامعة + وضع التوليد -->
+            <div class="home-options-grid">
+              <!-- اختيار الجامعة -->
+              <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
+                <label for="university-select" class="form-label" data-i18n="home.universityLabel">
+                  المستوى الدراسي أو الجامعة
+                </label>
+                <select id="university-select" class="form-control"></select>
 
-        <!-- منطقة رفع ملف PDF -->
-        <div
-          id="drop-zone"
-          class="drop-zone"
-          tabindex="0"
-          role="button"
-          aria-label="Upload PDF file"
-        >
-          <input
-            type="file"
-            id="pdf-file-input"
-            accept="application/pdf,.pdf"
-            class="sr-only"
-          />
-          <div class="drop-icon scene-3d" aria-hidden="true">
-            <div class="stack-3d">
-              <div class="sheet-3d sheet-back"></div>
-              <div class="sheet-3d sheet-mid"></div>
-              <div class="sheet-3d sheet-front">
-                <span class="sheet-badge">PDF</span>
-                <span class="sheet-line"></span>
-                <span class="sheet-line short"></span>
-                <span class="sheet-spark">✦</span>
+                <div id="custom-university-wrap" class="custom-uni-wrap hidden">
+                  <input
+                    type="text"
+                    id="custom-university-input"
+                    class="form-control"
+                    data-i18n-placeholder="home.customUniversityPlaceholder"
+                    placeholder="اكتب اسم المستوى الدراسي أو الجامعة هنا..."
+                  />
+                </div>
+
+                <div id="university-style-box" class="style-hint-box">
+                  <strong data-i18n="home.universityStylePrefix">نمط الأسئلة:</strong>
+                  <span id="university-style-text"></span>
+                </div>
+              </div>
+
+              <!-- وضع التوليد (مخفي عن الواجهة - ذكاء اصطناعي فقط) -->
+              <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] hidden" aria-hidden="true">
+                <span class="form-label" data-i18n="home.modeLabel">وضع التوليد</span>
+                <div class="mode-selector">
+                  <label class="mode-card">
+                    <input type="radio" name="generation-mode" value="ai" checked />
+                    <span class="mode-card-body">
+                      <strong data-i18n="home.modeAi">الذكاء الاصطناعي (يتطلب مفتاح API)</strong>
+                    </span>
+                  </label>
+                </div>
+                <p id="no-api-notice" class="notice-text hidden" data-i18n="home.noApiKeyNotice"></p>
               </div>
             </div>
-            <div class="shadow-3d"></div>
-          </div>
-          <h2 class="drop-title" data-i18n="home.dropTitle">اسحب ملف المحاضرة (PDF) وأفلته هنا</h2>
-          <p class="drop-subtitle" data-i18n="home.dropSubtitle">أو انقر لاختيار ملف من جهازك</p>
-          <button type="button" id="choose-file-btn" class="btn btn-primary" data-i18n="home.chooseFile">
-            اختيار ملف PDF
-          </button>
-          <p class="drop-hint" data-i18n="home.fileLimitHint">يدعم ملفات PDF النصية (العربية، الفرنسية، الإنجليزية)</p>
-        </div>
 
-        <!-- شريط الملف المختار -->
-        <div id="selected-file-bar" class="selected-file-bar hidden">
-          <div class="selected-file-info">
-            <span aria-hidden="true">📎</span>
-            <span data-i18n="home.selectedFile">الملف المحدد:</span>
-            <strong id="selected-file-name"></strong>
-            <span id="selected-file-size" class="muted"></span>
-          </div>
-          <button type="button" id="clear-file-btn" class="btn btn-ghost btn-sm" data-i18n="home.clearFile">إزالة</button>
-        </div>
-
-        <!-- شريط التقدم أثناء المعالجة -->
-        <div id="process-progress-wrap" class="progress-wrap hidden" aria-live="polite">
-          <div class="progress-header">
-            <span id="process-status-text"></span>
-            <span id="process-percent-text">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="process-progress-fill" class="progress-fill" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- رسالة خطأ واضحة -->
-        <div id="home-error-box" class="alert alert-error hidden" role="alert"></div>
-
-        <!-- إعدادات التحليل: اختيار الجامعة + وضع التوليد -->
-        <div class="home-options-grid">
-          <!-- اختيار الجامعة -->
-          <div class="form-group">
-            <label for="university-select" class="form-label" data-i18n="home.universityLabel">
-              اختر المستوى الدراسي أو الجامعة لتكييف أسلوب الأسئلة
-            </label>
-            <select id="university-select" class="form-control"></select>
-
-            <div id="custom-university-wrap" class="custom-uni-wrap hidden">
-              <input
-                type="text"
-                id="custom-university-input"
-                class="form-control"
-                data-i18n-placeholder="home.customUniversityPlaceholder"
-                placeholder="اكتب اسم المستوى الدراسي أو الجامعة هنا..."
-              />
+            <div class="hero-actions">
+              <button type="button" id="process-pdf-btn" class="btn btn-primary btn-lg">
+                <svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4Q10 13 2 13q8 0 8 9 0-9 8-9-8 0-8-9ZM19 2v6m-3-3h6"/></svg>
+                <span data-i18n="home.processBtn">إنشاء الملخص والاختبار</span>
+              </button>
+            </div>
+            <!-- شريط التقدم أثناء المعالجة -->
+            <div id="process-progress-wrap" class="progress-wrap hidden" aria-live="polite">
+              <div class="progress-header">
+                <span id="process-status-text"></span>
+                <span id="process-percent-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="process-progress-fill" class="progress-fill" style="width: 0%"></div>
+              </div>
             </div>
 
-            <div id="university-style-box" class="style-hint-box">
-              <strong data-i18n="home.universityStylePrefix">نمط الأسئلة:</strong>
-              <span id="university-style-text"></span>
-            </div>
-          </div>
-
-          <!-- وضع التوليد (مخفي عن الواجهة - ذكاء اصطناعي فقط) -->
-          <div class="form-group hidden" aria-hidden="true">
-            <span class="form-label" data-i18n="home.modeLabel">وضع التوليد</span>
-            <div class="mode-selector">
-              <label class="mode-card">
-                <input type="radio" name="generation-mode" value="ai" checked />
-                <span class="mode-card-body">
-                  <strong data-i18n="home.modeAi">الذكاء الاصطناعي (يتطلب مفتاح API)</strong>
-                </span>
-              </label>
-            </div>
-            <p id="no-api-notice" class="notice-text hidden" data-i18n="home.noApiKeyNotice"></p>
+            <!-- رسالة خطأ واضحة -->
+            <div id="home-error-box" class="alert alert-error hidden" role="alert"></div>
           </div>
         </div>
-
-        <div class="hero-actions">
-          <button type="button" id="process-pdf-btn" class="btn btn-primary btn-lg">
-            <span aria-hidden="true">✨</span>
-            <span data-i18n="home.processBtn">تحليل المحاضرة وتوليد المحتوى</span>
-          </button>
-        </div>
-      </div>
+      </section>
 
       <!-- معاينة سريعة لآخر المحاضرات -->
-      <section class="card recent-section" aria-labelledby="recent-lectures-title">
+      <hr class="section-divider" aria-hidden="true" />
+      <section id="recent-lectures" class="card recent-section" aria-labelledby="recent-lectures-title">
         <div class="section-header">
           <h2 id="recent-lectures-title" data-i18n="home.recentLecturesTitle">آخر المحاضرات المحفوظة</h2>
           <button type="button" id="view-all-history-btn" class="btn btn-ghost btn-sm" data-i18n="home.viewAllHistory">
@@ -209,19 +232,34 @@
     </section>
 
     <!-- ==================== 2) صفحة الملخص الذكي ==================== -->
-    <section id="view-summary" class="view" aria-labelledby="summary-page-title">
+    <hr class="section-divider" aria-hidden="true" />
+    <section id="view-summary" class="view" aria-labelledby="summary-heading">
+      <header class="section-intro">
+        <div>
+          <div class="hero-label"><span data-i18n="home.badge"></span></div>
+          <h1 id="summary-heading" data-i18n="nav.summary"></h1>
+          <p class="hero-subtitle" data-i18n="summary.subtitle"></p>
+        </div>
+        <div class="hero-emblem" aria-hidden="true"><img src="course-metal.svg" alt="" /></div>
+      </header>
+      <div id="summary-empty" class="card hidden">
+        <h2 data-i18n="summary.emptyTitle">ابدأ ملخّصك</h2>
+        <p data-i18n="summary.empty"></p>
+        <div class="lecture-links">
+          <button type="button" class="btn btn-primary" data-upload>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+            <span data-i18n="home.upload"></span>
+          </button>
+          <button type="button" class="btn btn-outline" data-library>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3ZM12 6v15"/></svg>
+            <span data-i18n="home.library"></span>
+          </button>
+        </div>
+      </div>
       <div class="card">
         <div class="summary-header">
-          <div>
-            <h1 id="summary-page-title" data-i18n="summary.title">الملخص الذكي للمحاضرة</h1>
-            <p class="muted" data-i18n="summary.subtitle">أبرز النقاط والمفاهيم المستخلصة والمصطلحات المحورية</p>
-          </div>
-          <div class="summary-cta-top">
-            <button type="button" id="summary-start-quiz-btn" class="btn btn-primary btn-lg">
-              <span aria-hidden="true">🎯</span>
-              <span data-i18n="summary.startQuizBtn">ابدأ الاختبار الآن</span>
-            </button>
-          </div>
+          <h2 id="summary-page-title" data-i18n="summary.title"></h2>
+          <button type="button" id="summary-start-quiz-btn" class="btn btn-primary" data-i18n="summary.startQuizBtn"></button>
         </div>
 
         <!-- شارات مصدر الملخص والجامعة -->
@@ -236,7 +274,7 @@
         <!-- نقاط الملخص (8-12 نقطة) -->
         <ol id="summary-points-list" class="summary-points-list"></ol>
 
-        <div class="summary-footer-actions">
+        <div class="summary-footer-actions tw:flex tw:flex-wrap tw:gap-3 tw:mt-6">
           <button type="button" id="summary-start-quiz-btn-bottom" class="btn btn-primary btn-lg" data-i18n="summary.startQuizBtn">
             ابدأ الاختبار الآن
           </button>
@@ -251,17 +289,30 @@
     </section>
 
     <!-- ==================== 3) مركز الاختبارات ==================== -->
-    <section id="view-quiz" class="view" aria-labelledby="quiz-setup-title">
+    <hr class="section-divider" aria-hidden="true" />
+    <section id="view-quiz" class="view" aria-labelledby="quiz-heading">
+      <header class="section-intro">
+        <div>
+          <div class="hero-label"><span data-i18n="home.badge"></span></div>
+          <h1 id="quiz-heading" data-i18n="nav.quiz"></h1>
+          <p class="hero-subtitle" data-i18n="quiz.setupSubtitle"></p>
+        </div>
+        <div class="hero-emblem" aria-hidden="true"><img src="course-metal.svg" alt="" /></div>
+      </header>
       <!-- أ) إعدادات الاختبار -->
       <div id="quiz-setup-card" class="card">
-        <h1 id="quiz-setup-title" data-i18n="quiz.setupTitle">إعداد الاختبار التفاعلي</h1>
-        <p class="muted" data-i18n="quiz.setupSubtitle">خصّص عدد الأسئلة والنمط وطريقة التصحيح حسب هدفك في المراجعة</p>
-
-        <div id="quiz-empty-warning" class="alert alert-warning hidden" data-i18n="errors.noQuizAvailable"></div>
+        <h2 id="quiz-setup-title" data-i18n="quiz.setupTitle"></h2>
+        <div id="quiz-empty-warning" class="lecture-prompt hidden">
+          <p data-i18n="errors.noQuizAvailable"></p>
+          <div class="lecture-links">
+            <button type="button" class="btn btn-primary" data-upload data-i18n="home.upload"></button>
+            <button type="button" class="btn btn-outline" data-library data-i18n="home.library"></button>
+          </div>
+        </div>
 
         <div id="quiz-setup-controls" class="quiz-setup-grid">
           <!-- عدد الأسئلة -->
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <span class="form-label" data-i18n="quiz.countLabel">عدد الأسئلة</span>
             <div class="chip-group" role="group" aria-label="Question Count">
               <button type="button" class="chip active" data-qcount="5">5</button>
@@ -284,7 +335,7 @@
           </div>
 
           <!-- نمط الأسئلة -->
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <span class="form-label" data-i18n="quiz.typeLabel">نمط الأسئلة</span>
             <div class="chip-group" role="group" aria-label="Question Type">
               <button type="button" class="chip active" data-qtype="mixed" data-i18n="quiz.typeMixed">مزيج شامل</button>
@@ -295,7 +346,7 @@
           </div>
 
           <!-- طريقة التصحيح -->
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <span class="form-label" data-i18n="quiz.gradingLabel">طريقة التصحيح</span>
             <div class="radio-stack">
               <label class="mode-card">
@@ -310,7 +361,7 @@
           </div>
 
           <!-- المؤقت الاختياري -->
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <label for="quiz-timer-select" class="form-label" data-i18n="quiz.timerLabel">المؤقت الزمني (اختياري)</label>
             <select id="quiz-timer-select" class="form-control">
               <option value="0" data-i18n="quiz.timerOff">بدون مؤقت</option>
@@ -364,10 +415,19 @@
     </section>
 
     <!-- ==================== 4) التقويم والنتائج + السجل ==================== -->
-    <section id="view-results" class="view" aria-labelledby="results-page-title">
+    <hr class="section-divider" aria-hidden="true" />
+    <section id="view-results" class="view" aria-labelledby="results-heading">
+      <header class="section-intro">
+        <div>
+          <div class="hero-label"><span data-i18n="home.badge"></span></div>
+          <h1 id="results-heading" data-i18n="nav.results"></h1>
+          <p class="hero-subtitle" data-i18n="results.subtitle"></p>
+        </div>
+        <div class="hero-emblem" aria-hidden="true"><img src="course-metal.svg" alt="" /></div>
+      </header>
       <!-- بطاقة النتيجة النهائية -->
       <div id="results-summary-card" class="card hidden">
-        <h1 id="results-page-title" data-i18n="results.title">التقويم ونتيجة الاستيعاب</h1>
+        <h2 id="results-page-title" data-i18n="results.title">التقويم ونتيجة الاستيعاب</h2>
 
         <div class="results-overview">
           <!-- رسم دائري SVG للنسبة المئوية -->
@@ -440,6 +500,10 @@
             </button>
           </div>
         </div>
+        <div id="history-empty" class="lecture-prompt hidden">
+          <p data-i18n="results.emptyHistory"></p>
+          <button type="button" class="btn btn-primary" data-upload data-i18n="home.upload"></button>
+        </div>
         <div id="full-history-list" class="history-grid"></div>
       </section>
     </section>
@@ -447,27 +511,33 @@
 
   <!-- تذييل بسيط مع رابط إنستاغرام وزر فتح التخصيص بكلمة السر -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span id="footer-site-name"></span>
-      <div class="footer-actions">
+    <div class="container tw:w-full tw:max-w-[1160px] tw:mx-auto tw:px-[clamp(0.85rem,3vw,1.5rem)] footer-inner">
+      <div class="designer-credit">
+        <strong>
+          <span data-i18n="footer.designer">مصمّم الموقع:</span>
+          <bdi class="footer-handle" dir="ltr">@abdou.kino</bdi>
+        </strong>
+        <p data-i18n="footer.feedback">لتقييم المنصة أو طرح سؤال، راسل المصمّم على إنستغرام.</p>
+      </div>
         <a
           id="footer-instagram-link"
           class="btn btn-outline btn-sm footer-social-btn"
           href="https://www.instagram.com/abdou.kino?knvt=MWlpNmFjMWhmNWc0bw=="
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Instagram @abdou.kino"
         >
           <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
           </svg>
-          <span data-i18n="footer.followInstagram">تابعنا على إنستاغرام</span>
-          <span class="footer-handle" dir="ltr">@abdou.kino</span>
+          <span data-i18n="footer.contact">تواصل مع المصمّم</span>
         </a>
+      <div class="footer-actions tw:w-full tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:pt-3">
+        <span id="footer-site-name"></span>
         <button type="button" id="open-brand-password-btn" class="btn btn-ghost btn-sm" aria-label="Brand Customizer">
-          🎨 <span class="hide-sm" data-i18n="brandPanel.title">التخصيص</span>
+          <svg class="social-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+          <span class="hide-sm" data-i18n="brandPanel.title">التخصيص</span>
         </button>
       </div>
     </div>
@@ -476,14 +546,18 @@
   <!-- ==================== نافذة إعدادات API ==================== -->
   <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="modal-card">
-      <div class="modal-header">
+      <div class="modal-header tw:flex tw:items-start tw:justify-between tw:gap-3 tw:mb-2">
         <h2 id="settings-modal-title" data-i18n="settings.title">إعدادات الذكاء الاصطناعي والمنصة</h2>
         <button type="button" class="icon-btn modal-close" data-close-modal="modal-settings" aria-label="Close">✕</button>
       </div>
       <p class="muted modal-subtitle" data-i18n="settings.subtitle"></p>
+      <label class="mode-card motion-setting">
+        <input id="reduce-motion" type="checkbox" />
+        <span data-i18n="settings.reduceMotion">إيقاف الحركات والانتقالات</span>
+      </label>
 
       <div class="modal-body">
-        <div class="form-group">
+        <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
           <label for="ai-provider-select" class="form-label" data-i18n="settings.providerLabel">مزوّد النموذج اللغوي</label>
           <select id="ai-provider-select" class="form-control">
             <option value="gemini" selected data-i18n="settings.providerGemini">Google Gemini API</option>
@@ -492,7 +566,7 @@
           </select>
         </div>
 
-        <div class="form-group">
+        <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
           <label for="ai-apikey-input" class="form-label" data-i18n="settings.apiKeyLabel">مفتاح API</label>
           <input
             type="password"
@@ -513,18 +587,18 @@
           </a>
         </div>
 
-        <div class="form-group">
+        <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
           <label for="ai-model-input" class="form-label" data-i18n="settings.modelLabel">اسم النموذج</label>
           <input type="text" id="ai-model-input" class="form-control" placeholder="gemini-3.8-flash" />
         </div>
 
-        <div class="form-group" id="ai-endpoint-group">
+        <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]" id="ai-endpoint-group">
           <label for="ai-endpoint-input" class="form-label" data-i18n="settings.endpointLabel">رابط Endpoint</label>
           <input type="url" id="ai-endpoint-input" class="form-control" />
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:mt-5 tw:pt-[0.9rem]">
         <button type="button" id="clear-apikey-btn" class="btn btn-ghost text-danger" data-i18n="settings.clearKeyBtn">مسح المفتاح</button>
         <div class="modal-footer-end">
           <button type="button" class="btn btn-outline modal-close" data-close-modal="modal-settings" data-i18n="settings.closeBtn">إغلاق</button>
@@ -537,7 +611,7 @@
   <!-- ==================== نافذة كلمة سر لوحة التخصيص ==================== -->
   <div id="modal-brand-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="brand-auth-title">
     <div class="modal-card modal-sm">
-      <div class="modal-header">
+      <div class="modal-header tw:flex tw:items-start tw:justify-between tw:gap-3 tw:mb-2">
         <h2 id="brand-auth-title" data-i18n="brandPanel.passwordPromptTitle">أدخل كلمة سر التخصيص</h2>
         <button type="button" class="icon-btn modal-close" data-close-modal="modal-brand-auth" aria-label="Close">✕</button>
       </div>
@@ -550,7 +624,7 @@
         />
         <p id="brand-auth-error" class="text-danger hidden" data-i18n="brandPanel.wrongPassword"></p>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:mt-5 tw:pt-[0.9rem]">
         <button type="button" id="brand-unlock-btn" class="btn btn-primary" data-i18n="brandPanel.unlockBtn">فتح اللوحة</button>
       </div>
     </div>
@@ -559,7 +633,7 @@
   <!-- ==================== لوحة التخصيص المخفية (تصويت إنستغرام) ==================== -->
   <div id="modal-brand-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="brand-panel-title">
     <div class="modal-card modal-lg">
-      <div class="modal-header">
+      <div class="modal-header tw:flex tw:items-start tw:justify-between tw:gap-3 tw:mb-2">
         <div>
           <h2 id="brand-panel-title" data-i18n="brandPanel.title">لوحة التخصيص الديناميكي</h2>
           <p class="muted modal-subtitle" data-i18n="brandPanel.subtitle"></p>
@@ -568,44 +642,44 @@
       </div>
 
       <div class="modal-body">
-        <div class="form-group">
+        <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
           <span class="form-label" data-i18n="brandPanel.presetsLabel">ثيمات جاهزة للتصويت</span>
           <div id="brand-presets-list" class="presets-grid"></div>
         </div>
 
         <div class="brand-inputs-grid">
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <label for="brand-input-name" class="form-label" data-i18n="brandPanel.siteNameLabel">اسم الموقع</label>
             <input type="text" id="brand-input-name" class="form-control" />
           </div>
-          <div class="form-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem]">
             <label for="brand-input-radius" class="form-label" data-i18n="brandPanel.radiusLabel">استدارة الحواف</label>
             <input type="range" id="brand-input-radius" min="4" max="24" step="2" class="form-range" />
           </div>
-          <div class="form-group color-picker-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] color-picker-group">
             <label for="brand-input-primary" class="form-label" data-i18n="brandPanel.primaryColor">الأساسي</label>
             <input type="color" id="brand-input-primary" />
           </div>
-          <div class="form-group color-picker-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] color-picker-group">
             <label for="brand-input-secondary" class="form-label" data-i18n="brandPanel.secondaryColor">الثانوي</label>
             <input type="color" id="brand-input-secondary" />
           </div>
-          <div class="form-group color-picker-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] color-picker-group">
             <label for="brand-input-accent" class="form-label" data-i18n="brandPanel.accentColor">التمييز</label>
             <input type="color" id="brand-input-accent" />
           </div>
-          <div class="form-group color-picker-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] color-picker-group">
             <label for="brand-input-bg" class="form-label" data-i18n="brandPanel.backgroundColor">الخلفية</label>
             <input type="color" id="brand-input-bg" />
           </div>
-          <div class="form-group color-picker-group">
+          <div class="form-group tw:flex tw:flex-col tw:gap-[0.45rem] tw:mb-[0.9rem] color-picker-group">
             <label for="brand-input-text" class="form-label" data-i18n="brandPanel.textColor">النص</label>
             <input type="color" id="brand-input-text" />
           </div>
         </div>
       </div>
 
-      <div class="modal-footer brand-modal-footer">
+      <div class="modal-footer tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:mt-5 tw:pt-[0.9rem] brand-modal-footer">
         <div class="modal-footer-start">
           <button type="button" id="brand-reset-btn" class="btn btn-ghost text-danger" data-i18n="brandPanel.resetBrandBtn">
             استعادة الإعدادات الأصلية

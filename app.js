@@ -11,7 +11,8 @@
  * 7. ResultsHistory  : التقويم من 100% ومراجعة الأخطاء والسجل الشخصي
  */
 
-"use strict";
+import { SITE_CONFIG, PRESET_THEMES, UNIVERSITIES_CONFIG, DEFAULT_AI_SETTINGS } from './config.js';
+import { TRANSLATIONS, getTranslation } from './i18n.js';
 
 /* =========================================================
    أدوات مساعدة عامة
@@ -42,6 +43,7 @@ function showToast(message) {
 const STORAGE_KEYS = {
   LANG: "smartlecture_lang",
   COLOR_MODE: "smartlecture_color_mode",
+  REDUCE_MOTION: "smartlecture_reduce_motion",
   BRAND_OVERRIDE: "smartlecture_brand_override",
   AI_SETTINGS: "smartlecture_ai_settings",
   HISTORY: "smartlecture_history"
@@ -172,8 +174,6 @@ const ThemeManager = {
       this.applyBrand(AppState.brandConfig);
     }
 
-    const iconEl = document.getElementById("theme-mode-icon");
-    if (iconEl) iconEl.textContent = mode === "dark" ? "☀️" : "🌙";
     StorageManager.set(STORAGE_KEYS.COLOR_MODE, mode);
   },
 
@@ -376,6 +376,9 @@ const I18nManager = {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       el.textContent = getTranslation(lang, key);
+      if (el.matches(".title-rotation > span, .section-intro h1, .upload-header h2")) {
+        el.dataset.glitch = el.textContent;
+      }
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
@@ -395,6 +398,7 @@ const I18nManager = {
     }
 
     // إعادة رسم المكونات الديناميكية باللغة الجديدة
+    UIController.positionNavIndicator();
     UIController.populateUniversities();
     UIController.updateSelectedFileSizeLabel();
     SummaryView.render();
@@ -1217,12 +1221,11 @@ const SummaryView = {
     const termsWrap = document.getElementById("summary-terms-wrap");
     const termsList = document.getElementById("summary-terms-list");
 
+    document.getElementById("summary-empty").classList.toggle("hidden", Boolean(lecture));
     if (!lecture) {
-      metaEl.innerHTML = "";
+      metaEl.replaceChildren();
       termsWrap.classList.add("hidden");
-      listEl.innerHTML = `<li class="alert alert-warning">${escapeHtml(
-        getTranslation(AppState.lang, "errors.noQuizAvailable")
-      )}</li>`;
+      listEl.replaceChildren();
       return;
     }
 
@@ -1233,8 +1236,8 @@ const SummaryView = {
         : getTranslation(lang, "summary.modeOfflineBadge");
 
     metaEl.innerHTML = `
-      <span class="pill">📄 ${escapeHtml(getTranslation(lang, "summary.sourceBadge"))} ${escapeHtml(lecture.fileName)}</span>
-      <span class="pill pill-secondary">🎓 ${escapeHtml(getTranslation(lang, "summary.universityBadge"))} ${escapeHtml(lecture.universityName)}</span>
+      <span class="pill">${escapeHtml(getTranslation(lang, "summary.sourceBadge"))} ${escapeHtml(lecture.fileName)}</span>
+      <span class="pill pill-secondary">${escapeHtml(getTranslation(lang, "summary.universityBadge"))} ${escapeHtml(lecture.universityName)}</span>
       <span class="pill pill-accent">${escapeHtml(modeLabel)}</span>
       <span class="pill">${escapeHtml(getTranslation(lang, "summary.pointsCount", { count: lecture.content.summary.length }))}</span>
     `;
@@ -1331,7 +1334,7 @@ const QuizManager = {
     // دعم اختصارات لوحة المفاتيح أثناء الاختبار
     document.addEventListener("keydown", (e) => {
       const quizRunner = document.getElementById("quiz-runner-card");
-      if (!AppState.quizSession || quizRunner.classList.contains("hidden")) return;
+      if (!AppState.quizSession || quizRunner.classList.contains("hidden") || !quizRunner.closest(".view.active")) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
 
       const currentQ = AppState.quizSession.questions[AppState.quizSession.currentIndex];
@@ -1352,19 +1355,16 @@ const QuizManager = {
   updateAvailableHint() {
     const hintEl = document.getElementById("quiz-available-hint");
     const emptyWarn = document.getElementById("quiz-empty-warning");
-    const setupControls = document.getElementById("quiz-setup-controls");
     const launchBtn = document.getElementById("launch-quiz-btn");
 
     if (!AppState.currentLecture) {
       emptyWarn.classList.remove("hidden");
-      setupControls.classList.add("hidden");
       launchBtn.disabled = true;
       hintEl.textContent = "";
       return;
     }
 
     emptyWarn.classList.add("hidden");
-    setupControls.classList.remove("hidden");
     launchBtn.disabled = false;
 
     const pool = this.buildPool(AppState.currentLecture.content, this.selectedType);
@@ -1402,6 +1402,7 @@ const QuizManager = {
     const timerMinutes = parseInt(document.getElementById("quiz-timer-select").value, 10) || 0;
 
     this.launchSession(questions, gradingMode, timerMinutes);
+    UIController.switchView("quiz");
   },
 
   launchSession(questions, gradingMode, timerMinutes) {
@@ -1939,20 +1940,15 @@ const ResultsHistory = {
   openLecture(lectureId) {
     const found = this.getHistory().find((item) => item.id === lectureId);
     if (!found) return;
-    QuizManager.stopTimer();
-    AppState.quizSession = null;
-    document.getElementById("quiz-runner-card").classList.add("hidden");
-    document.getElementById("quiz-setup-card").classList.remove("hidden");
-    AppState.currentLecture = found;
-    SummaryView.render();
-    QuizManager.updateAvailableHint();
-    UIController.switchView("summary");
+    UIController.showLecture(found);
   },
 
   renderHistoryLists() {
     const history = this.getHistory();
     this.renderHistoryInto("home-recent-list", history.slice(0, 4));
-    this.renderHistoryInto("full-history-list", history);
+    document.getElementById("history-empty").classList.toggle("hidden", history.length > 0);
+    if (history.length) this.renderHistoryInto("full-history-list", history);
+    else document.getElementById("full-history-list").replaceChildren();
   },
 
   renderHistoryInto(containerId, items) {
@@ -1982,19 +1978,19 @@ const ResultsHistory = {
         return `
           <article class="history-item">
             <div>
-              <h3 class="history-item-title">📄 ${escapeHtml(item.fileName)}</h3>
+              <h3 class="history-item-title">${escapeHtml(item.fileName)}</h3>
               <div class="history-meta">
-                <span>📅 ${escapeHtml(dateStr)}</span>
+                <span>${escapeHtml(dateStr)}</span>
                 <span>•</span>
-                <span>🎓 ${escapeHtml(item.universityName)}</span>
+                <span>${escapeHtml(item.universityName)}</span>
                 <span>•</span>
-                <span>🌐 ${escapeHtml(String(item.lang || "").toUpperCase())}</span>
+                <span>${escapeHtml(String(item.lang || "").toUpperCase())}</span>
               </div>
             </div>
             <div class="history-scores">
               <span>${escapeHtml(getTranslation(lang, "results.lastScore"))} ${escapeHtml(lastStr)}</span>
               <span>•</span>
-              <span style="color:var(--color-secondary)">${escapeHtml(getTranslation(lang, "results.bestScore"))} ${escapeHtml(bestStr)}</span>
+              <span class="best-score">${escapeHtml(getTranslation(lang, "results.bestScore"))} ${escapeHtml(bestStr)}</span>
             </div>
             <div class="history-actions">
               <button type="button" class="btn btn-primary btn-sm" data-open-id="${escapeHtml(item.id)}">
@@ -2058,6 +2054,20 @@ const UIController = {
       ThemeManager.toggleColorMode();
     });
 
+    const motionSetting = document.getElementById("reduce-motion");
+    const motionToggle = document.getElementById("motion-toggle");
+    const syncMotion = (paused) => {
+      motionSetting.checked = paused;
+      motionToggle.setAttribute("aria-pressed", String(paused));
+      document.documentElement.toggleAttribute("data-reduce-motion", paused);
+    };
+    motionToggle.addEventListener("click", () => motionSetting.click());
+    motionSetting.addEventListener("change", () => {
+      syncMotion(motionSetting.checked);
+      StorageManager.set(STORAGE_KEYS.REDUCE_MOTION, motionSetting.checked);
+    });
+    syncMotion(StorageManager.get(STORAGE_KEYS.REDUCE_MOTION, false));
+
     document.querySelectorAll(".modal-close").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
     });
@@ -2102,27 +2112,136 @@ const UIController = {
     }
   },
 
+  showLecture(lecture) {
+    // All sections stay mounted, so never show another lecture's quiz or score.
+    QuizManager.stopTimer();
+    AppState.quizSession = null;
+    AppState.lastResults = null;
+    document.getElementById("quiz-runner-card").classList.add("hidden");
+    document.getElementById("quiz-setup-card").classList.remove("hidden");
+    document.getElementById("results-summary-card").classList.add("hidden");
+    AppState.currentLecture = lecture;
+    SummaryView.render();
+    QuizManager.updateAvailableHint();
+    this.switchView("summary");
+  },
+
+  scrollToSection(target) {
+    if (!target) return;
+    const paused = document.documentElement.hasAttribute("data-reduce-motion");
+    target.scrollIntoView({ block: "start", behavior: paused ? "instant" : "smooth" });
+  },
+
   switchView(viewName) {
-    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-    document.querySelectorAll(".nav-tab").forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.view === viewName);
-    });
-    const target = document.getElementById(`view-${viewName}`);
-    if (target) target.classList.add("active");
+    this.scrollToSection(document.getElementById(`view-${viewName}`));
+  },
 
-    if (viewName === "quiz") QuizManager.updateAvailableHint();
-    if (viewName === "summary") SummaryView.render();
-    if (viewName === "results") ResultsHistory.renderHistoryLists();
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  positionNavIndicator(tab = document.querySelector(".nav-tab.active")) {
+    if (!tab?.offsetWidth) return;
+    const marker = document.querySelector(".nav-indicator");
+    marker.style.width = `${tab.offsetWidth}px`;
+    marker.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop + tab.offsetHeight - 3}px)`;
   },
 
   bindNavigation() {
-    document.querySelectorAll(".nav-tab").forEach((tab) => {
-      tab.addEventListener("click", () => this.switchView(tab.dataset.view));
+    const nav = document.getElementById("primary-nav");
+    const restore = () => this.positionNavIndicator(nav.querySelector(":focus-visible") || undefined);
+    const resize = new ResizeObserver(restore);
+    resize.observe(nav);
+    const bar = document.querySelector(".topbar");
+    const tabs = [...nav.querySelectorAll(".nav-tab")];
+    const sections = tabs.map(tab => document.getElementById(`view-${tab.dataset.view}`));
+    const rail = document.querySelector(".section-rail");
+    const stops = [...rail.querySelectorAll("a")].map(link => {
+      const target = document.getElementById(link.hash.slice(1));
+      const viewIndex = sections.indexOf(target.closest(".view"));
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        this.scrollToSection(target);
+      });
+      return { link, target, viewIndex };
     });
-    document.getElementById("view-all-history-btn").addEventListener("click", () => {
-      this.switchView("results");
+    let currentStop = -1;
+    let labelTimer;
+    let current = -1;
+    let pending = false;
+    const trackSection = () => {
+      pending = false;
+      const threshold = bar.offsetHeight + Math.min(130, window.innerHeight * 0.18);
+      let stop = 0;
+      for (let i = 1; i < stops.length; i++) {
+        if (stops[i].target.getBoundingClientRect().top > threshold) break;
+        stop = i;
+      }
+      bar.classList.toggle("scrolled", window.scrollY > 12);
+      if (stop === currentStop) return;
+      currentStop = stop;
+      rail.style.setProperty("--stop", stop);
+      stops.forEach(({ link }, i) => {
+        link.classList.toggle("passed", i < stop);
+        if (i === stop) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      rail.classList.add("show-current");
+      clearTimeout(labelTimer);
+      labelTimer = setTimeout(() => rail.classList.remove("show-current"), 1800);
+
+      const index = stops[stop].viewIndex;
+      if (index === current) return;
+      current = index;
+      sections.forEach((section, i) => {
+        section.classList.toggle("active", i === index);
+        tabs[i].classList.toggle("active", i === index);
+        if (i === index) tabs[i].setAttribute("aria-current", "location");
+        else tabs[i].removeAttribute("aria-current");
+      });
+      this.positionNavIndicator(tabs[index]);
+    };
+    const scheduleTracking = () => {
+      if (!pending) requestAnimationFrame(trackSection);
+      pending = true;
+    };
+    const layout = new ResizeObserver(scheduleTracking);
+    stops.forEach(({ target }) => layout.observe(target));
+    window.addEventListener("scroll", scheduleTracking, { passive: true });
+    window.addEventListener("resize", scheduleTracking);
+    trackSection();
+    nav.addEventListener("pointerleave", restore);
+    nav.addEventListener("focusout", event => {
+      if (!nav.contains(event.relatedTarget)) this.positionNavIndicator();
+    });
+    const showUpload = () => {
+      document.getElementById("choose-file-btn").focus({ preventScroll: true });
+      this.scrollToSection(document.getElementById("upload-panel"));
+    };
+    document.querySelectorAll("[data-upload], #summary-back-home-btn").forEach((button) => {
+      button.addEventListener("click", showUpload);
+    });
+    document.querySelectorAll("[data-library], #view-all-history-btn").forEach((button) => {
+      button.addEventListener("click", () => this.scrollToSection(document.getElementById("history-section-title")));
+    });
+    const menu = document.querySelector(".menu-toggle");
+    menu.addEventListener("click", () => {
+      menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target)) menu.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        menu.setAttribute("aria-expanded", "false");
+        menu.focus();
+      }
+    });
+    tabs.forEach((tab) => {
+      resize.observe(tab);
+      tab.addEventListener("pointerenter", () => this.positionNavIndicator(tab));
+      tab.addEventListener("focus", () => this.positionNavIndicator(tab));
+      tab.addEventListener("click", () => {
+        menu.setAttribute("aria-expanded", "false");
+        this.switchView(tab.dataset.view);
+      });
     });
   },
 
@@ -2133,7 +2252,6 @@ const UIController = {
     };
     document.getElementById("summary-start-quiz-btn").addEventListener("click", goToQuiz);
     document.getElementById("summary-start-quiz-btn-bottom").addEventListener("click", goToQuiz);
-    document.getElementById("summary-back-home-btn").addEventListener("click", () => this.switchView("home"));
     const regenBtn = document.getElementById("summary-regenerate-btn");
     regenBtn.addEventListener("click", async () => {
       if (!AppState.currentLecture?.rawText) return;
@@ -2226,22 +2344,10 @@ const UIController = {
   bindUploadEvents() {
     const dropZone = document.getElementById("drop-zone");
     const fileInput = document.getElementById("pdf-file-input");
-    const chooseBtn = document.getElementById("choose-file-btn");
     const clearBtn = document.getElementById("clear-file-btn");
     const processBtn = document.getElementById("process-pdf-btn");
 
-    chooseBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      fileInput.click();
-    });
-
     dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        fileInput.click();
-      }
-    });
 
     fileInput.addEventListener("change", () => {
       if (fileInput.files && fileInput.files[0]) {
@@ -2254,8 +2360,8 @@ const UIController = {
       dropZone.classList.add("drag-over");
     });
 
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("drag-over");
+    dropZone.addEventListener("dragleave", (event) => {
+      if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("drag-over");
     });
 
     dropZone.addEventListener("drop", (e) => {
@@ -2269,6 +2375,7 @@ const UIController = {
       AppState.selectedFile = null;
       fileInput.value = "";
       document.getElementById("selected-file-bar").classList.add("hidden");
+      document.getElementById("choose-file-btn").focus({ preventScroll: true });
       this.hideHomeError();
     });
 
@@ -2340,6 +2447,8 @@ const UIController = {
 
     const processBtn = document.getElementById("process-pdf-btn");
     processBtn.disabled = true;
+    const source = document.querySelector(".upload-source");
+    source.inert = true;
 
     try {
       this.setProgress(5, getTranslation(lang, "home.readingPdf"));
@@ -2354,6 +2463,7 @@ const UIController = {
     } finally {
       this.hideProgress();
       processBtn.disabled = false;
+      source.inert = false;
     }
   },
 
@@ -2388,11 +2498,8 @@ const UIController = {
       bestScore: null
     };
 
-    AppState.currentLecture = lectureRecord;
     ResultsHistory.saveLecture(lectureRecord);
-    SummaryView.render();
-    QuizManager.updateAvailableHint();
-    this.switchView("summary");
+    this.showLecture(lectureRecord);
   },
 
   mapErrorToMessage(err) {
@@ -2498,16 +2605,115 @@ const UIController = {
 /* =========================================================
    نقطة التشغيل عند اكتمال تحميل DOM + تأثير الإمالة ثلاثي الأبعاد
    ========================================================= */
+function initScrollMotion() {
+  const root = document.documentElement;
+  const narrow = window.matchMedia("(max-width: 760px)");
+  const emblems = document.querySelectorAll(".hero-emblem");
+  const water = document.querySelector(".water");
+  const sky = document.querySelector(".sky");
+  const journey = document.querySelector(".sky-journey");
+  const lite = navigator.connection?.saveData || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2;
+  root.toggleAttribute("data-lite-motion", Boolean(lite));
+  let frame = 0;
+  let skyOffset = -1;
+  let x = 0;
+  let y = 0;
+
+  function update() {
+    frame = 0;
+    const height = Math.max(1, window.innerHeight);
+    const offset = Math.min(height, Math.max(0, window.scrollY));
+    if (offset !== skyOffset) {
+      const progress = offset / height;
+      journey.style.setProperty("--flight", Math.min(1, progress * 2.5));
+      journey.style.setProperty("--campus", Math.max(0, Math.min(1, (progress - .22) / .66)));
+      sky.style.setProperty("--sky-y", `${-Math.round(offset * .055)}px`);
+      skyOffset = offset;
+    }
+    if (root.hasAttribute("data-reduce-motion")) return;
+    if (!lite) {
+      water.style.setProperty("--flow-x", `${x * 1.7}vw`);
+      water.style.setProperty("--flow-y", `${y * 1.9}vh`);
+    }
+    const emblem = document.querySelector(".view.active .hero-emblem");
+    if (!emblem || emblem.closest(".out-of-frame")) return;
+    const compact = narrow.matches || emblem.closest(".section-intro");
+    if (!lite) {
+      emblem.style.setProperty("--tilt-x", `${-y * 8}deg`);
+      emblem.style.setProperty("--tilt-y", `${x * 12}deg`);
+    }
+    const range = compact ? 300 : Math.min(760, window.innerHeight);
+    const section = emblem.closest(".view");
+    const progress = Math.min(1, Math.max(0, (window.scrollY - section.offsetTop) / range));
+    // Leave room for the copy below the logo on narrow screens.
+    const distance = compact ? 34 : range * 0.28;
+    emblem.style.setProperty("--drift", `${progress * distance}px`);
+    emblem.style.setProperty("--zoom", 1 - progress * 0.24);
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  if (!lite) {
+    const follow = event => {
+      if (!event.isPrimary || root.hasAttribute("data-reduce-motion")) return;
+      x = event.clientX / window.innerWidth * 2 - 1;
+      y = event.clientY / window.innerHeight * 2 - 1;
+      schedule();
+    };
+    const center = () => {
+      x = y = 0;
+      schedule();
+    };
+    document.addEventListener("pointerdown", follow, { passive: true });
+    document.addEventListener("pointermove", follow, { passive: true });
+    document.addEventListener("pointerup", event => {
+      if (event.pointerType !== "mouse") center();
+    });
+    document.addEventListener("pointercancel", center);
+    document.addEventListener("pointerleave", center);
+    window.addEventListener("blur", center);
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", () => {
+    skyOffset = -1;
+    schedule();
+  });
+  const changes = new MutationObserver(schedule);
+  changes.observe(root, { attributes: true, attributeFilter: ["data-reduce-motion"] });
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.closest(".view").classList.toggle("out-of-frame", !entry.isIntersecting);
+    }
+  }, { rootMargin: "60px" });
+  emblems.forEach(emblem => {
+    visibility.observe(emblem.parentElement);
+    changes.observe(emblem.closest(".view"), { attributes: true, attributeFilter: ["class"] });
+  });
+  update();
+
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) entry.target.classList.add("in-sight");
+      else if (entry.boundingClientRect.top >= window.innerHeight) {
+        entry.target.classList.remove("in-sight");
+      }
+    }
+  });
+  document.querySelectorAll(".upload-header, .upload-workspace, .section-intro, .view > .card, .mistakes-section")
+    .forEach(panel => reveal.observe(panel));
+}
+
 function init3DTilt() {
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!finePointer || reducedMotion) return;
+  if (!finePointer || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      || document.documentElement.hasAttribute("data-lite-motion")) return;
 
   const selector = ".history-item, .stat-box, .summary-point-card";
   let activeCard = null;
 
   document.addEventListener("pointermove", (e) => {
-    const target = e.target.closest(selector);
+    const target = document.documentElement.hasAttribute("data-reduce-motion") ? null : e.target.closest(selector);
     if (activeCard && activeCard !== target) {
       activeCard.style.transform = "";
       activeCard = null;
@@ -2536,5 +2742,6 @@ document.addEventListener("DOMContentLoaded", () => {
   I18nManager.init();
   QuizManager.init();
   ResultsHistory.init();
+  initScrollMotion();
   init3DTilt();
 });

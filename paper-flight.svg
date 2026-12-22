@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 110" fill="none">
+  <defs>
+    <linearGradient id="wing" x2=".7" y2="1">
+      <stop stop-color="#ebfcff"/><stop offset="1" stop-color="#7bd4ff"/>
+    </linearGradient>
+    <linearGradient id="trail">
+      <stop stop-color="#3486f5" stop-opacity="0"/><stop offset="1" stop-color="#2989fa"/>
+    </linearGradient>
+  </defs>
+  <path d="M3 78C46 108 103 78 95 57C87 35 52 55 72 78C92 101 137 82 170 48" stroke="url(#trail)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 7"/>
+  <g stroke="#2783e5" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M155 25 235 6 183 38Z" fill="url(#wing)"/>
+    <path d="M183 38 235 6 186 59Z" fill="#2783e5"/>
+    <path d="M186 59 193 44 235 6 207 49Z" fill="#54bdff"/>
+    <path d="M193 44 235 6 214 69Z" fill="url(#wing)"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 224 300" fill="none">
+  <defs>
+    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#80ccff"/><stop offset="1" stop-color="#3980d3"/></linearGradient>
+    <linearGradient id="roof" x2="1" y2=".3"><stop stop-color="#53aaf9"/><stop offset="1" stop-color="#2052a4"/></linearGradient>
+    <path id="window" d="M0 18V5a5 5 0 0 1 10 0v13Z" fill="#23589f"/>
+    <g id="row"><use xlink:href="#window"/><use xlink:href="#window" x="18"/><use xlink:href="#window" x="36"/></g>
+    <g id="tree"><path d="M0 0v-68" stroke="#164187" stroke-width="4"/><path d="M0-97C-6-92-20-13 0-16C19-14 8-88 0-97" fill="#206aba"/><path d="M0-97C-6-92-20-13 0-16Z" fill="#3ba8e7"/></g>
+  </defs>
+  <path fill="#448fe0" opacity=".48" d="M0 300V166h16v34h89v-40h20v28h17v-44h16v20h12v52h20v-17h18v42h16v59Z"/>
+  <path d="M0 205h149l29 18H0Z" fill="url(#roof)"/>
+  <path d="M0 223h170v77H0Z" fill="url(#stone)"/>
+  <use xlink:href="#row" x="95" y="232"/><use xlink:href="#row" x="95" y="260"/>
+  <path d="M26 101h52v199H26Z" fill="url(#stone)"/>
+  <path d="M78 101h13v199H78Z" fill="#2663b5"/>
+  <path d="M22 97h72v9H22zM22 157h72v8H22z" fill="#2f75ce"/>
+  <path d="M22 97h59v4H22zM22 157h59v3H22z" fill="#a5e9ff"/>
+  <path d="M21 97Q44 72 54 37Q66 74 81 97Z" fill="url(#roof)"/>
+  <path d="M54 37Q76 81 95 97H81Q65 72 54 37" fill="#1e539d"/>
+  <path d="M54 44V6" stroke="#397aca" stroke-width="3"/>
+  <path d="M55 8q10-5 18 0t17-1L86 23q-8 5-16 1t-15 0Z" fill="#218af5"/>
+  <circle cx="52" cy="131" r="20" fill="#e2fbff" stroke="#346bb1" stroke-width="4"/>
+  <path d="M52 115v2m0 28v2m-16-16h2m28 0h2m-24-7 8 7 9-10" stroke="#245795" stroke-width="3" stroke-linecap="round"/>
+  <use xlink:href="#row" x="29" y="176"/><use xlink:href="#row" x="29" y="206"/>
+  <path d="M38 286v-35a14 14 0 0 1 28 0v35Z" fill="#2057a6"/>
+  <path d="M24 198h66M24 227h66" stroke="#4782ce" stroke-width="4"/>
+  <use xlink:href="#tree" x="12" y="279"/><use xlink:href="#tree" x="88" y="292"/><use xlink:href="#tree" x="155" y="283"/>
+</svg>

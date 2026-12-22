@@ -10,7 +10,7 @@ const SITE_CONFIG = {
   siteName: "Easy Course",
   siteShortMark: "E",
   tagline: {
-    ar: "حوّل محاضراتك PDF إلى ملخصات ذكية واختبارات تفاعلية في ثوانٍ",
+    ar: "حوّل محاضراتك من ملفات PDF إلى ملخصات ذكية واختبارات تفاعلية في ثوانٍ.",
     fr: "Transformez vos cours PDF en résumés intelligents et quiz interactifs",
     en: "Turn your PDF lectures into smart summaries and interactive quizzes"
   },
@@ -19,25 +19,25 @@ const SITE_CONFIG = {
   defaultLang: "ar",
 
   // الوضع الافتراضي ('light' | 'dark')
-  defaultColorMode: "light",
+  defaultColorMode: "dark",
 
   // الخط المستخدم في المنصة
-  fontFamily: "'IBM Plex Sans Arabic', 'Plus Jakarta Sans', 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif",
+  fontFamily: "'Tajawal', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif",
 
   // ألوان الثيم الأساسي (أزرق فاتح في الوضع المشرق مع أزرق داكن متوازن)
   theme: {
     primary: "#0284c7",     // أزرق سماوي مشرق
     secondary: "#1e3a8a",   // أزرق داكن متوازن
     accent: "#38bdf8",      // أزرق فاتح للتمييز والشارات
-    background: "#dbeafe",  // خلفية زرقاء فاتحة واضحة ومريحة
-    surface: "#eff6ff",     // بطاقات بدرجة أزرق فاتح ناعم
+    background: "#bddbfa",  // خلفية زرقاء فاتحة واضحة ومريحة
+    surface: "#d9ebff",     // بطاقات بدرجة أزرق فاتح ناعم
     text: "#0f1e3a",        // نص أزرق كحلي داكن
     muted: "#334e7b",       // نص ثانوي أزرق داكن هادئ
     radius: "14px"          // استدارة الحواف
   },
 
   // كلمة سر فتح لوحة التخصيص المخفية (بالإضافة للضغط المطوّل على الشعار)
-  adminPassword: "vote2026",
+  adminPassword: "demo",
 
   // رابط حساب إنستاغرام المعروض في تذييل الموقع
   instagramUrl: "https://www.instagram.com/abdou.kino?knvt=MWlpNmFjMWhmNWc0bw=="
@@ -60,8 +60,8 @@ const PRESET_THEMES = {
       primary: "#0284c7",
       secondary: "#1e3a8a",
       accent: "#38bdf8",
-      background: "#dbeafe",
-      surface: "#eff6ff",
+      background: "#bddbfa",
+      surface: "#d9ebff",
       text: "#0f1e3a",
       muted: "#334e7b",
       radius: "14px"
@@ -266,9 +266,7 @@ const UNIVERSITIES_CONFIG = [
  * -------------------------------------------------
  * عند تفعيل useSharedApi: true يعمل الموقع بمفتاح Gemini API واحد مركزي
  * لجميع الزوار دون أن يُطلب من كل مستخدم إدخال مفتاحه الخاص.
- * ضع مفتاحك من Google AI Studio في حقل apiKey أدناه.
- * تنبيه أمني: عند نشر الموقع للعموم، قيّد المفتاح من Google Cloud / AI Studio
- * بنطاق موقعك (HTTP Referrer) أو استخدم وسيطاً خلفياً لحماية المفتاح.
+ * ضع GEMINI_API_KEY في إعدادات Vercel فقط، وليس في ملفات الواجهة.
  */
 const DEFAULT_AI_SETTINGS = {
   useSharedApi: true,
@@ -277,3 +275,5 @@ const DEFAULT_AI_SETTINGS = {
   model: "gemini-3.8-flash",
   endpoint: "/api/gemini"
 };
+
+export { SITE_CONFIG, PRESET_THEMES, UNIVERSITIES_CONFIG, DEFAULT_AI_SETTINGS };
