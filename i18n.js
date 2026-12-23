@@ -15,7 +15,9 @@ const TRANSLATIONS = {
       settings: "إعدادات API",
       darkMode: "الوضع الداكن",
       lightMode: "الوضع الفاتح",
-      customizeHint: "اضغط مطولاً على الشعار لفتح لوحة التخصيص"
+      customizeHint: "اضغط مطولاً على الشعار لفتح لوحة التخصيص",
+      installApp: "تثبيت التطبيق",
+      installIosHint: "لتثبيت التطبيق على iPhone: اضغط على زر المشاركة (Share) ثم «إضافة إلى الشاشة الرئيسية»."
     },
     home: {
       badge: "منصة تعليمية تفاعلية",
@@ -48,6 +50,12 @@ const TRANSLATIONS = {
       clearFile: "إزالة",
       recentLecturesTitle: "آخر المحاضرات المحفوظة",
       viewAllHistory: "عرض السجل الكامل"
+    },
+    notifications: {
+      readyTitle: "اكتمل الملخص والاختبار ✅",
+      readyBody: "محاضرتك «{fileName}» جاهزة الآن. اضغط للعودة وبدء الاختبار!",
+      errorTitle: "تعذّر إكمال التحليل",
+      errorBody: "حدث خطأ أثناء معالجة المحاضرة. اضغط للعودة وإعادة المحاولة."
     },
     errors: {
       invalidFileType: "الملف غير صالح: يرجى اختيار ملف بصيغة PDF فقط.",
@@ -213,7 +221,9 @@ const TRANSLATIONS = {
       settings: "Paramètres API",
       darkMode: "Mode sombre",
       lightMode: "Mode clair",
-      customizeHint: "Appui long sur le logo pour personnaliser"
+      customizeHint: "Appui long sur le logo pour personnaliser",
+      installApp: "Installer l'app",
+      installIosHint: "Sur iPhone : touchez le bouton Partager puis « Sur l'écran d'accueil »."
     },
     home: {
       badge: "Plateforme éducative interactive",
@@ -246,6 +256,12 @@ const TRANSLATIONS = {
       clearFile: "Retirer",
       recentLecturesTitle: "Cours récents",
       viewAllHistory: "Voir tout l'historique"
+    },
+    notifications: {
+      readyTitle: "Résumé et quiz prêts ✅",
+      readyBody: "Votre cours « {fileName} » est prêt. Touchez pour revenir et passer le quiz !",
+      errorTitle: "Échec de l'analyse",
+      errorBody: "Une erreur s'est produite pendant le traitement. Touchez pour revenir et réessayer."
     },
     errors: {
       invalidFileType: "Fichier invalide : veuillez sélectionner uniquement un fichier PDF.",
@@ -411,7 +427,9 @@ const TRANSLATIONS = {
       settings: "API Settings",
       darkMode: "Dark Mode",
       lightMode: "Light Mode",
-      customizeHint: "Long-press logo to open brand customizer"
+      customizeHint: "Long-press logo to open brand customizer",
+      installApp: "Install App",
+      installIosHint: "On iPhone: tap the Share button then \"Add to Home Screen\"."
     },
     home: {
       badge: "Interactive Learning Platform",
@@ -444,6 +462,12 @@ const TRANSLATIONS = {
       clearFile: "Remove",
       recentLecturesTitle: "Recent Saved Lectures",
       viewAllHistory: "View full history"
+    },
+    notifications: {
+      readyTitle: "Summary & quiz ready ✅",
+      readyBody: "Your lecture \"{fileName}\" is ready. Tap to come back and take the quiz!",
+      errorTitle: "Processing failed",
+      errorBody: "Something went wrong while processing your lecture. Tap to come back and retry."
     },
     errors: {
       invalidFileType: "Invalid file: please select a valid PDF file.",

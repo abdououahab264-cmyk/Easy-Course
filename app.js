@@ -702,8 +702,7 @@ async function requestAiJson(systemPrompt, userPrompt, ai = {}) {
           ? {
               model: modelName,
               system_instruction: systemPrompt,
-              input: userPrompt,
-              generation_config: { temperature: 0.3 }
+              input: userPrompt
             }
           : {
               systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -2039,6 +2038,167 @@ function downloadJsonFile(data, filename) {
   URL.revokeObjectURL(url);
 }
 
+const NotifyManager = {
+  swReg: null,
+  originalTitle: "",
+  titleUpdated: false,
+
+  init() {
+    this.originalTitle = document.title || SITE_CONFIG.siteName;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => {
+          this.swReg = reg;
+        })
+        .catch(() => {
+          // تجاهل الخطأ في البيئات التي لا تدعم Service Worker
+        });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && this.titleUpdated) {
+        document.title = this.originalTitle;
+        this.titleUpdated = false;
+      }
+    });
+  },
+
+  requestPermission() {
+    if (typeof Notification === "undefined") return;
+    if (Notification.permission === "default") {
+      try {
+        const res = Notification.requestPermission();
+        if (res && typeof res.catch === "function") {
+          res.catch(() => {});
+        }
+      } catch {
+        // بعض المتصفحات القديمة تستخدم callback
+      }
+    }
+  },
+
+  async send(title, body, tag = "easy-course-ready") {
+    if (!document.hidden) return;
+
+    // تحديث عنوان التبويب لتنبيه المستخدم بصرياً عند العودة
+    this.originalTitle = this.originalTitle || document.title || SITE_CONFIG.siteName;
+    document.title = `✅ ${title}`;
+    this.titleUpdated = true;
+
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") {
+      return;
+    }
+
+    const iconHref = document.querySelector('link[rel="icon"]')?.href || undefined;
+    const options = {
+      body,
+      tag,
+      renotify: true,
+      ...(iconHref ? { icon: iconHref, badge: iconHref } : {}),
+      data: { url: window.location.href }
+    };
+
+    try {
+      const reg =
+        this.swReg ||
+        ("serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null);
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, options);
+        return;
+      }
+    } catch {
+      // الرجوع إلى Notification العادي
+    }
+
+    try {
+      const n = new Notification(title, options);
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+    } catch {
+      // تجاهل إذا منع المتصفح الإشعار
+    }
+  },
+
+  notifyReady(fileName) {
+    const lang = AppState.lang;
+    const title = getTranslation(lang, "notifications.readyTitle");
+    const body = getTranslation(lang, "notifications.readyBody", { fileName: fileName || "" });
+    this.send(title, body, "easy-course-ready");
+  },
+
+  notifyError() {
+    const lang = AppState.lang;
+    const title = getTranslation(lang, "notifications.errorTitle");
+    const body = getTranslation(lang, "notifications.errorBody");
+    this.send(title, body, "easy-course-error");
+  }
+};
+
+const InstallManager = {
+  deferredPrompt: null,
+
+  isStandalone() {
+    return (
+      window.matchMedia?.("(display-mode: standalone)")?.matches ||
+      window.navigator.standalone === true
+    );
+  },
+
+  isIos() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  },
+
+  init() {
+    const btn = document.getElementById("install-app-btn");
+    if (!btn) return;
+
+    if (this.isStandalone()) {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    // إظهار الزر على iPhone/iPad لتوجيه المستخدم إلى Add to Home Screen
+    if (this.isIos()) {
+      btn.classList.remove("hidden");
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      this.deferredPrompt = event;
+      btn.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      this.deferredPrompt = null;
+      btn.classList.add("hidden");
+    });
+
+    btn.addEventListener("click", async () => {
+      if (this.deferredPrompt) {
+        this.deferredPrompt.prompt();
+        try {
+          const choice = await this.deferredPrompt.userChoice;
+          if (choice?.outcome === "accepted") {
+            btn.classList.add("hidden");
+          }
+        } catch {
+          // تجاهل
+        }
+        this.deferredPrompt = null;
+        return;
+      }
+
+      if (this.isIos()) {
+        showToast(getTranslation(AppState.lang, "nav.installIosHint"));
+      }
+    });
+  }
+};
+
 const UIController = {
   init() {
     this.loadAiSettings();
@@ -2049,6 +2209,8 @@ const UIController = {
     this.bindSummaryButtons();
     this.populateUniversities();
     this.updateAiNotice();
+    NotifyManager.init();
+    InstallManager.init();
 
     document.getElementById("theme-mode-btn").addEventListener("click", () => {
       ThemeManager.toggleColorMode();
@@ -2450,6 +2612,9 @@ const UIController = {
     const source = document.querySelector(".upload-source");
     source.inert = true;
 
+    // طلب إذن الإشعارات بلطف عند بدء التحليل لتنبيه المستخدم إذا خرج من الصفحة
+    NotifyManager.requestPermission();
+
     try {
       this.setProgress(5, getTranslation(lang, "home.readingPdf"));
       const extractedText = await PdfExtractor.extractText(AppState.selectedFile, (current, total) => {
@@ -2460,6 +2625,7 @@ const UIController = {
       await this.runGenerationPipeline(extractedText, AppState.selectedFile.name);
     } catch (err) {
       this.showHomeError(this.mapErrorToMessage(err));
+      NotifyManager.notifyError();
     } finally {
       this.hideProgress();
       processBtn.disabled = false;
@@ -2500,6 +2666,7 @@ const UIController = {
 
     ResultsHistory.saveLecture(lectureRecord);
     this.showLecture(lectureRecord);
+    NotifyManager.notifyReady(fileName);
   },
 
   mapErrorToMessage(err) {
