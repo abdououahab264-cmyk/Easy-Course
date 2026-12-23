@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="150 100 724 832" width="724" height="832" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel" x2="1" y2=".35">
+      <stop stop-color="#598ad2"/><stop offset=".16" stop-color="#fff"/><stop offset=".32" stop-color="#64c8ff"/><stop offset=".49" stop-color="#29509e"/><stop offset=".61" stop-color="#93eaff"/><stop offset=".74" stop-color="#fff"/><stop offset=".9" stop-color="#4ea9f4"/><stop offset="1" stop-color="#bddfff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#4bbaff"/><stop offset=".05" stop-color="#153da3"/><stop offset=".38" stop-color="#051548"/><stop offset=".49" stop-color="#3179df"/><stop offset=".52" stop-color="#0a3086"/><stop offset=".7" stop-color="#020c35"/><stop offset=".96" stop-color="#154699"/><stop offset="1" stop-color="#64caff"/>
+    </linearGradient>
+    <linearGradient id="cover" x2=".24" y2="1"><stop stop-color="#388bfc"/><stop offset=".5" stop-color="#0b2875"/><stop offset="1" stop-color="#123ec1"/></linearGradient>
+    <linearGradient id="page" x2="1" y2=".26">
+      <stop stop-color="#167ad7"/><stop offset=".09" stop-color="#57ceff"/><stop offset=".28" stop-color="#2cafff"/><stop offset=".65" stop-color="#1a69ef"/><stop offset=".92" stop-color="#113cae"/><stop offset="1" stop-color="#051552"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#cbffff" stop-opacity=".52"/><stop offset=".38" stop-color="#58c3ff" stop-opacity="0"/><stop offset="1" stop-color="#000742" stop-opacity=".74"/></linearGradient>
+    <linearGradient id="cap" x2=".83" y2=".67">
+      <stop stop-color="#cffaff"/><stop offset=".18" stop-color="#65caff"/><stop offset=".44" stop-color="#266cf6"/><stop offset=".72" stop-color="#1039ad"/><stop offset=".94" stop-color="#1c56d6"/><stop offset="1" stop-color="#4bbfff"/>
+    </linearGradient>
+    <radialGradient id="orb" cx=".32" cy=".22" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="#b7ffff"/><stop offset=".78" stop-color="#45beff"/><stop offset="1" stop-color="#1764b7"/></radialGradient>
+    <radialGradient id="light"><stop stop-color="white"/><stop offset=".28" stop-color="#63faff" stop-opacity=".95"/><stop offset="1" stop-color="#05caff" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <path id="book" d="M185 510Q185 486 209 486Q400 484 512 617Q624 484 815 486Q839 486 839 510V759Q839 782 815 782Q679 783 560 844Q554 868 535 868H489Q470 868 464 844Q345 783 209 782Q185 782 185 759Z"/>
+    <path id="leaf" d="M512 575Q445 456 259 444Q243 443 243 460V715Q243 730 258 730Q420 740 512 841Z"/>
+    <g id="pages">
+      <use xlink:href="#leaf" transform="translate(0 29)" fill="#031242" filter="url(#shadow)"/>
+      <use xlink:href="#leaf" transform="translate(0 22)" fill="#17458c" stroke="#72bafa" stroke-width="5"/>
+      <use xlink:href="#leaf" transform="translate(0 12)" fill="#689ed0" stroke="url(#steel)" stroke-width="7"/>
+      <use xlink:href="#leaf" fill="url(#page)"/>
+      <use xlink:href="#leaf" fill="url(#shade)" stroke="url(#steel)" stroke-width="15"/>
+      <path d="M258 715V460Q432 470 506 582" fill="none" stroke="#c9ffff" stroke-opacity=".6" stroke-width="4"/>
+    </g>
+    <path id="board" d="M247 246 488 143Q512 133 536 143L777 246Q798 256 777 266L536 371Q512 382 488 371L247 266Q226 256 247 246Z"/>
+    <path id="wire" d="M512 255L650 315Q667 322 667 339V416" fill="none" stroke-linecap="round"/>
+    <path id="circuit" d="M423 565L512 637 601 565M365 637H658M423 713L512 637 601 713M512 637V771" fill="none"/>
+    <circle id="node" r="18" fill="url(#orb)" stroke="#a6ebff" stroke-width="2"/>
+  </defs>
+  <use xlink:href="#book" y="20" fill="url(#edge)" stroke="#2864bf" stroke-width="4"/>
+  <path d="M183 656h658v124H183Z" fill="url(#edge)"/>
+  <use xlink:href="#book" fill="url(#cover)" stroke="url(#steel)" stroke-width="5"/>
+  <use xlink:href="#pages"/><use xlink:href="#pages" transform="translate(1024) scale(-1 1)"/>
+  <path d="M350 306V412Q350 427 368 433Q512 481 512 571Q512 481 656 433Q674 427 674 412V306Z" fill="url(#edge)" stroke="#398efc" stroke-width="4"/>
+  <path d="M352 364Q490 413 511 544Q522 436 659 391V427Q514 476 512 571Q500 476 352 426Z" fill="url(#cap)"/>
+  <use xlink:href="#board" y="45" fill="#000824" filter="url(#shadow)"/>
+  <use xlink:href="#board" y="24" fill="url(#edge)" stroke="url(#steel)" stroke-width="6"/>
+  <path d="M234 256h556v24H234Z" fill="url(#edge)"/>
+  <use xlink:href="#board" fill="url(#cap)" stroke="url(#steel)" stroke-width="9"/>
+  <use xlink:href="#wire" transform="translate(-6 10)" stroke="#031346" stroke-width="23" filter="url(#shadow)"/>
+  <use xlink:href="#wire" stroke="#123471" stroke-width="23"/>
+  <use xlink:href="#wire" stroke="url(#steel)" stroke-width="19"/>
+  <use xlink:href="#wire" transform="translate(2 -4)" stroke="#cbffff" stroke-width="4"/>
+  <ellipse cx="512" cy="259" rx="33" ry="21" fill="url(#edge)"/>
+  <ellipse cx="512" cy="251" rx="32" ry="19" fill="url(#orb)" stroke="url(#steel)" stroke-width="3"/>
+  <use xlink:href="#circuit" y="9" stroke="#020c48" stroke-width="28" filter="url(#shadow)"/>
+  <use xlink:href="#circuit" stroke="url(#steel)" stroke-width="16"/>
+  <use xlink:href="#circuit" y="-4" stroke="#cbffff" stroke-width="4"/>
+  <use xlink:href="#node" x="423" y="565"/><use xlink:href="#node" x="601" y="565"/>
+  <use xlink:href="#node" x="365" y="637"/><use xlink:href="#node" x="658" y="637"/>
+  <use xlink:href="#node" x="423" y="713"/><use xlink:href="#node" x="601" y="713"/><use xlink:href="#node" x="512" y="771"/>
+  <circle cx="512" cy="637" r="107" fill="url(#light)"/>
+  <path d="M512 570Q520 629 579 637Q520 645 512 704Q504 645 445 637Q504 629 512 570Z" fill="white"/>
+</svg>
